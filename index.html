@@ -423,8 +423,7 @@ html.vt-sheet{view-transition-name:sheet}
 #p-how .sec-h{display:flex;flex-direction:column;gap:14px;margin-top:36px}
 #p-how .exp-top{gap:14px;display:flex;flex-direction:column}
 
-.tint{position:fixed;inset:0;z-index:59;pointer-events:none;mix-blend-mode:color;background:linear-gradient(135deg,#4f9bff,#1f5fe0);opacity:0;transition:opacity .7s ease}.tint.on{opacity:.85}
-.sea{position:fixed;inset:0;z-index:60;pointer-events:none;width:100vw;height:100vh;transition:opacity .7s ease}.sea.out{opacity:0}
+.sea{position:fixed;inset:0;z-index:60;pointer-events:none;width:100vw;height:100vh}
 .scalefig{margin:0}
 .scalefig .float{animation:floaty 3.2s ease-in-out infinite alternate}
 @keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-6px)}}
@@ -1179,26 +1178,30 @@ addEventListener("hashchange",center);center();}
 const btn=document.getElementById("accept-btn");
 const BODY="#7fb3e3",INK="#16336b",NAVY="#1d4486",MID="#3f78bd",BELLY="#eef5fc",PINK="#e9aac6",FIN="#9cc7ec",DEEPW="40,110,210";
 const hash=(i,j)=>{const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)};
+// Accept -> Welcome: a band of sea sweeps across with a pod of whales swimming through it. It covers the
+// whole screen for a moment, the page switches underneath (done()), and its trailing edge uncovers Welcome.
 function run(done){
   const cv=document.createElement("canvas");cv.className="sea";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);
-  const tint=document.createElement("div");tint.className="tint";tint.setAttribute("aria-hidden","true");document.body.appendChild(tint);requestAnimationFrame(()=>tint.classList.add("on"));
   const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
   const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
   const g=document.createElement("canvas");g.width=g.height=160;const gx=g.getContext("2d"),id=gx.createImageData(160,160);
   for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=40;}gx.putImageData(id,0,0);
   const grain=ctx.createPattern(g,"repeat");
-  const sc=Math.min(1.1,Math.max(.55,W/1350));
-  const STEP=8,DUR=8600;
-  // mother, calf (follows her path), and a second adult crossing the other way
-  const whales=[
-    {L:700*sc,x:W*.18,y:H+420*sc,h:-1.0,v:.34,a:.36,T:3400,ph:0,delay:0,Tz:4200,pz:-1.2,seed:1},
-    {L:360*sc,follow:0,lag:700,side:150*sc,delay:0,Tz:3600,pz:-.6,seed:2},
-    {L:560*sc,x:W+380*sc,y:H*.18,h:Math.PI-.38,v:.32,a:.42,T:3000,ph:1.6,delay:1500,Tz:3800,pz:-1.6,seed:3}];
+  const WOB=46; // how far the wavy edges swing either side
+  const BAND=W*1.25+160, START=-W*.1, END=W+BAND+WOB*2, MS=1300, SPEED=(END-START)/MS; // px per ms
+  const lead=el=>START+SPEED*el, trail=el=>lead(el)-BAND;
+  const STEP=8,DUR=MS+400;
+  const L0=Math.min(W*.5,900), rows=Math.max(3,Math.min(7,Math.round(H/(L0*.42))));
+  // Two lines of whales: one leading the wave, one at its trailing edge, so Welcome appears right behind their tails.
+  const whales=[...Array(rows*2)].map((_,n)=>{const r=n%rows,back=n>=rows,j=hash(n,7),L=L0*(.7+.35*hash(n,3));
+    const head=back?START-BAND+L+30+j*L*.25:START-BAND*(.1+.25*j);
+    const y=H*(r+(back?1:.5))/rows+(hash(n,5)-.5)*H/rows*.35;
+    return {L,x:head,y:back?y%H:y,h:-.05+hash(n,9)*.1,v:SPEED,a:.07,T:700+hash(n,11)*300,ph:hash(n,13)*6,delay:0,Tz:30000,pz:1.3,seed:n+1};});
   whales.forEach((w,k)=>{const H_=(i)=>hash(i,w.seed);
     w.blocks=[...Array(9)].map((_,i)=>[.12+i*.075+H_(i)*.03,.5+H_(i+20)*.35,.055+H_(i+40)*.05,.4+H_(i+60)*.3,H_(i+80)<.7]);
     w.pinks=[...Array(6)].map((_,i)=>[.15+H_(i+100)*.5,-.2+H_(i+120)*.8,.016+H_(i+140)*.016]);
     w.ticks=[...Array(22)].map((_,i)=>[.08+H_(i+160)*.7,(H_(i+180)-.3)*1.2]);
-    w.wake=[];w.wasUp=false;if(w.follow!=null)return;
+    w.wake=[];w.wasUp=true;if(w.follow!=null)return;
     w.tr=[[w.x,w.y]];let x=w.x,y=w.y;
     for(let t=STEP;t<=DUR;t+=STEP){const th=w.h+w.a*Math.sin(2*Math.PI*t/w.T+w.ph)-w.a*Math.sin(w.ph),v=w.v*(1+.3*Math.sin(t/260));x+=Math.cos(th)*v*STEP;y+=Math.sin(th)*v*STEP;w.tr.push([x,y]);}});
   function pos(w,t){if(w.follow!=null){const m=whales[w.follow],p=pos(m,t-w.lag),q=pos(m,t-w.lag-40),dx=p[0]-q[0],dy=p[1]-q[1],mm=Math.hypot(dx,dy)||1;return [p[0]-dy/mm*w.side,p[1]+dx/mm*w.side];}
@@ -1259,38 +1262,39 @@ function run(done){
     c.restore();}
   const parts=[];
   function foam(x,y,n,spd,r,life){for(let k=0;k<n;k++){const a=Math.random()*7,v=spd*(.3+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:r*(.4+Math.random()),life,max:life});}}
-  const caust=[...Array(30)].map(()=>({x:Math.random()*W,y:Math.random()*H,l:20+Math.random()*60,a:-.3+Math.random()*.6,v:.2+Math.random()*.6}));
-  const t0=performance.now();let last=t0;
+  const caust=[...Array(40)].map(()=>({x:Math.random()*BAND,y:Math.random()*H,l:20+Math.random()*70,a:-.3+Math.random()*.6}));
+  // a wavy, moving vertical edge at x0
+  const edge=(x0,el,ph)=>{const pts=[];for(let y=-30;y<=H+30;y+=18)pts.push([x0+WOB*.6*Math.sin(y/170+el/150+ph)+WOB*.4*Math.sin(y/61+ph*2.3),y]);return pts;};
+  const t0=performance.now();let last=t0,switched=false;
   function frame(now){const el=now-t0,dt=Math.min(40,now-last);last=now;ctx.clearRect(0,0,W,H);
-    const fin=Math.min(1,el/600);
-    // transparent blue water
-    const wg=ctx.createLinearGradient(0,0,W,H);wg.addColorStop(0,"rgba(70,150,255,"+(.13*fin)+")");wg.addColorStop(1,"rgba(25,90,235,"+(.2*fin)+")");
-    ctx.fillStyle=wg;ctx.fillRect(0,0,W,H);ctx.globalAlpha=.22*fin;ctx.fillStyle=grain;ctx.fillRect(0,0,W,H);
-    ctx.globalAlpha=.4*fin;ctx.strokeStyle="#ffffff";ctx.lineCap="round";ctx.lineWidth=1.3;
-    caust.forEach(s=>{const x=(s.x+el*s.v*.05)%W;ctx.beginPath();ctx.moveTo(x,s.y);ctx.quadraticCurveTo(x+s.l*.5,s.y+Math.sin(el/600+s.x)*6,x+s.l,s.y+Math.sin(s.a)*s.l*.3);ctx.stroke();});
-    ctx.globalAlpha=1;
+    const X1=lead(el),X0=trail(el),front=edge(X1,el,0),back=edge(X0,el,2.1);
+    const band=new Path2D();front.forEach((p,i)=>i?band.lineTo(p[0],p[1]):band.moveTo(p[0],p[1]));back.slice().reverse().forEach(p=>band.lineTo(p[0],p[1]));band.closePath();
+    // opaque sea, deeper toward the front
+    const wg=ctx.createLinearGradient(X0,0,X1,H);wg.addColorStop(0,"#3f86e6");wg.addColorStop(1,"#1f4fc0");
+    ctx.fillStyle=wg;ctx.fill(band);
+    ctx.save();ctx.clip(band);
+    ctx.globalAlpha=.22;ctx.fillStyle=grain;ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha=.35;ctx.strokeStyle="#ffffff";ctx.lineCap="round";ctx.lineWidth=1.4;
+    caust.forEach(c=>{const x=X0+c.x;ctx.beginPath();ctx.moveTo(x,c.y);ctx.quadraticCurveTo(x+c.l*.5,c.y+Math.sin(el/300+c.x)*6,x+c.l,c.y+Math.sin(c.a)*c.l*.3);ctx.stroke();});
+    ctx.restore();ctx.globalAlpha=1;
+    // foam along both edges: a thick broken white line and a thin one behind it
+    [[front,-1],[back,1]].forEach(([pts,side])=>{
+      ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=7;ctx.lineCap="round";ctx.setLineDash([60,14,22,12]);ctx.lineDashOffset=-el*.3;
+      ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+      ctx.strokeStyle="rgba(207,230,250,.8)";ctx.lineWidth=3;ctx.setLineDash([30,18]);
+      ctx.beginPath();pts.forEach((p,i)=>{const x=p[0]+side*16;i?ctx.lineTo(x,p[1]):ctx.moveTo(x,p[1]);});ctx.stroke();ctx.setLineDash([]);});
+    if(Math.random()<.9){const p=front[Math.floor(Math.random()*front.length)];foam(p[0],p[1],3,1.2,7,450);}
+    // whales
     const models=[];
-    whales.forEach(w=>{const t=el-w.delay;if(t<-50)return;const z=depth(w,t),m=build(w,t,z);models.push([w,m,z]);
-      w.wake.push([m.tail[0],m.tail[1],el,z]);while(w.wake.length&&el-w.wake[0][2]>1100)w.wake.shift();
-      const up=z>.86;
-      if(up&&!w.wasUp){ // surfacing: blow and break water
-        const bh=m.P(Math.round(m.N*.16),0);foam(bh[0],bh[1],60,m.L*.0035,m.L*.016,900);foam(m.head[0],m.head[1],40,m.L*.003,m.L*.012,700);}
-      w.wasUp=up;
-      if(z>.7&&Math.random()<.9){const k=Math.random(),i=Math.round(k*m.N*.85),sd=Math.random()<.5?1:-1,p=m.P(i,sd*m.hw*wid(k)*1.05);foam(p[0],p[1],2,.4,m.L*.008,500);}});
-    // watercolour dabs trailing each whale, like the brush marks around a painted whale
-    whales.forEach(w=>{const L=w.L;for(let i=2;i<w.wake.length;i+=3){const [x,y,tt,zz]=w.wake[i],[px,py]=w.wake[i-2];const dx=x-px,dy=y-py,mm=Math.hypot(dx,dy)||1,age=(el-tt)/1100;
-        for(const side of [-1,1]){const spr=side*(L*.07+age*L*.16),X=x-dy/mm*spr,Y=y+dx/mm*spr;ctx.save();ctx.translate(X,Y);ctx.rotate(Math.atan2(dy,dx)+side*.5+((i*7)%5-2)*.08);
-          ctx.globalAlpha=(.25+.35*zz)*(1-age);ctx.fillStyle=(i%2)?"#8cc4ee":"#b9dcf6";const len=L*(.03+.02*((i*13)%3)),wd=L*.012;ctx.beginPath();ctx.roundRect(-len/2,-wd/2,len,wd,wd/2);ctx.fill();ctx.restore();}}});
-    ctx.globalAlpha=1;
-    // shadows on the sea floor, further and softer the higher the whale
-    models.forEach(([w,m,z])=>{ctx.save();ctx.filter="blur("+(8+8*z)+"px)";ctx.fillStyle="rgba(10,40,100,"+(.08+.06*(1-z))+")";ctx.translate(m.L*(.02+.03*z),m.L*(.03+.04*z));ctx.fill(m.body);m.fins.forEach(f=>ctx.fill(f));ctx.restore();});
-    models.sort((a,b)=>a[2]-b[2]).forEach(([w,m,z])=>{drawWhale(w,m,z);
-      if(z>.75){const a=(z-.75)/.25,h=m.head,d=m.dir[0];ctx.strokeStyle="rgba(255,255,255,"+(.8*a)+")";ctx.lineWidth=3+4*a;ctx.lineCap="round";
-        ctx.beginPath();ctx.arc(h[0]-d[0]*m.hw*.2,h[1]-d[1]*m.hw*.2,m.hw*1.35,Math.atan2(d[1],d[0])-1.1,Math.atan2(d[1],d[0])+1.1);ctx.stroke();}});
+    whales.forEach(w=>{const z=depth(w,el),m=build(w,el,z);models.push([w,m,z]);});
+    models.forEach(([w,m,z])=>{ctx.save();ctx.filter="blur(10px)";ctx.fillStyle="rgba(10,40,100,.18)";ctx.translate(m.L*.04,m.L*.05);ctx.fill(m.body);m.fins.forEach(f=>ctx.fill(f));ctx.restore();});
+    models.forEach(([w,m,z])=>drawWhale(w,m,z));
     for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue;}p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vx*=.96;p.vy*=.96;
-      ctx.globalAlpha=Math.min(1,p.life/p.max*1.4)*.75;ctx.fillStyle=(i%3)?"#ffffff":"#cfe6fa";ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.4-p.life/p.max*.4),0,7);ctx.fill();}
+      ctx.globalAlpha=Math.min(1,p.life/p.max*1.4)*.8;ctx.fillStyle=(i%3)?"#ffffff":"#cfe6fa";ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.4-p.life/p.max*.4),0,7);ctx.fill();}
     ctx.globalAlpha=1;
-    if(el<DUR-400)requestAnimationFrame(frame);else{done();cv.classList.add("out");tint.classList.remove("on");setTimeout(()=>{cv.remove();tint.remove();},800);}}
+    // the band spans the whole screen from here on until its trailing edge arrives: switch pages underneath
+    if(!switched&&X1-WOB>=W&&X0+WOB<=0){switched=true;done();}
+    if(X0-WOB<W)requestAnimationFrame(frame);else{if(!switched)done();cv.remove();}}
   requestAnimationFrame(frame);
 }
 function join(){
