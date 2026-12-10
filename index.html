@@ -381,6 +381,7 @@ html.vt-sheet{view-transition-name:sheet}
 @keyframes rise{from{border-left-width:0;padding-left:0}}
 @media (prefers-reduced-motion:reduce){#p-how .flow li{transition:none}}
 
+#p-accept h2 .hl{background-size:100% 74%;background-position:0 88%;background-repeat:no-repeat}
 .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media (max-width:640px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 .dcol{border:2px solid var(--ink);border-radius:12px;padding:18px 20px;background:var(--paper-2);display:flex;flex-direction:column;gap:12px}
@@ -429,9 +430,6 @@ html.vt-sheet{view-transition-name:sheet}
 @keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-6px)}}
 @media (prefers-reduced-motion: reduce){.scalefig .float{animation:none}}
 .verdict{margin:0;font:400 clamp(24px,3vw,34px)/1.2 var(--display);max-width:26ch;text-wrap:balance}
-.batch{margin:-4px 0 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.batch .when{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--paper-2);font-weight:700;font-size:16px;color:var(--ink)}
-.batch .hand{font-family:Caveat,cursive;font-weight:700;font-size:24px;color:var(--coral);transform:rotate(-3deg)}
 /* where you are */
 .ws{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .wstep{background:var(--paper-2);border:2px solid var(--ink);border-radius:var(--sketch);transition:box-shadow .2s}
@@ -718,14 +716,13 @@ html.vt-sheet{view-transition-name:sheet}
   </div>
   <div class="dctl">
     <div><b>See it, control it</b><span>Review what your layer learned. Delete or edit any part, or all of it, any time.</span></div>
-    <div><b>Ends in 7 days</b><span>Others lose access when the experiment ends, unless you choose to stay.</span></div>
+    <div><b>Runs 12/14 – 12/20</b><span>Others lose access when the experiment ends, unless you choose to stay.</span></div>
   </div>
   <div class="actions">
     <a class="btn primary" id="accept-btn" href="#welcome">Accept the invitation<span class="arr" aria-hidden="true">&#8594;</span></a>
     <a class="btn link" href="#notnow">Not now</a>
   </div>
-  <p class="batch"><span class="when"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>12/14 – 12/20</span><span class="hand">first batch of 5!</span></p>
-  <p class="small" style="margin:0">By accepting you agree to the experiment terms. <a href="https://app.notion.com/p/July-AI-Design-Intelligence-Network-Terms-432c6fc4dec28157a0d0d4ff33ef5408" target="_blank" rel="noopener" style="color:var(--cobalt)">Read the full terms</a></p>
+  <p class="small" style="margin:-14px 0 0">By accepting you agree to the experiment terms. <a href="https://app.notion.com/p/July-AI-Design-Intelligence-Network-Terms-432c6fc4dec28157a0d0d4ff33ef5408" target="_blank" rel="noopener" style="color:var(--cobalt)">Read the full terms</a></p>
 </section>
 
 <section class="page narrow" id="p-notnow" data-step="3" hidden>
