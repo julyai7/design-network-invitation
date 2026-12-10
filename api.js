@@ -80,7 +80,8 @@
     } catch (e) {
       if (e.status === 404) {
         console.warn("[whales] /api/onboarding/state not found on backend; showing an empty account state.");
-        return { connect: { status: "none" }, upload: { count: 0 }, sessions: { count: 0 } };
+        // unknown: the backend can't say yet, so Welcome hides its setup block rather than show "not yet" for everything.
+        return { unknown: true, connect: { status: "none" }, upload: { count: 0 }, sessions: { count: 0 } };
       }
       throw e;
     }

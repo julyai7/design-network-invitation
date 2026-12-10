@@ -1067,6 +1067,7 @@ const opened=new Set(); let cur="part";
 // Welcome's "Your whales setup so far": the same state, read-only while setup is paused.
 function renderWelcome(d){
   const box=document.getElementById("wstat"); if(!box||!window.__acct)return;
+  if(d.unknown){box.hidden=true;return;}
   const a=window.__acct, c=d.connect, pl=(n,one,many)=>n+" "+(n===1?one:many);
   const rows={
     account:["done",a.newAccount===true?"Created with your Google sign-in":a.newAccount===false?"Your existing account, now linked":"Linked to your Google sign-in"],
