@@ -4,6 +4,7 @@
 //   GET  /api/auth/google/poll?key=  -> { pending } | { success, token, email, user, new_user }
 //   GET  /api/auth/me                (Bearer) -> UserResponse
 //   GET  /api/onboarding/state       (Bearer) -> { connect, upload, sessions }
+//   POST /api/design-network/accept  (Bearer) {terms_accepted} -> { accepted_at, new_account }
 (function () {
   const TOKEN_KEY = "whales_invite_token";
   const base = () => window.WHALES_CONFIG.apiBase.replace(/\/$/, "");
@@ -85,8 +86,25 @@
     }
   }
 
+  // Record that this designer accepted the experiment (they ticked the terms box to get here).
+  // Returns { accepted_at, new_account }, or null if it couldn't be recorded: that never blocks
+  // the designer, it only means the team's Design Network Experiment tab won't list them.
+  async function acceptExperiment() {
+    try {
+      return await request("/api/design-network/accept", {
+        auth: true, method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ terms_accepted: true }),
+      });
+    } catch (e) {
+      console.warn("[whales] couldn't record the experiment acceptance:", e.message);
+      return null;
+    }
+  }
+
   window.whalesApi = {
     signInWithGoogle,
+    acceptExperiment,
     me: () => request("/api/auth/me", { auth: true }),
     onboardingState,
     hasToken: () => !!localStorage.getItem(TOKEN_KEY),
