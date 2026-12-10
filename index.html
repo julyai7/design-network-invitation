@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Design Intelligence Network invitation · onboarding draft</title>
-<meta name="claude:search" content="An invitation to a 7-day design experiment, opened from an envelope. It walks through the problem, how it works and data promises before an accept button, which opens an in-page sign-in pop-up (Continue with Google, prototype sample accounts) that links a whales account, then branches setup by that account's state: connect Claude Code, upload work, review sessions. Warm paper collage style with crayon shapes and handwritten notes.">
+<meta name="claude:search" content="An invitation to a 7-day design experiment, opened from an envelope. It walks through the problem, how it works and data promises before an accept button, which opens an in-page sign-in pop-up (Continue with Google) that links a whales account, then branches setup by that account's state: connect Claude Code, upload work, review sessions. Warm paper collage style with crayon shapes and handwritten notes.">
 <meta name="description" content="An invitation to a 7-day design experiment from July AI.">
 <script src="config.js"></script>
 <script src="api.js"></script>
@@ -43,6 +43,47 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 .btn{font:700 17px/1 var(--body);border-radius:var(--sketch);padding:16px 24px;border:2px solid var(--ink);background:var(--paper-2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:10px;transition:transform .15s}
 .btn.primary{background:var(--cobalt);color:var(--paper-2);border-color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
 .btn.primary:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:disabled,.btn.primary:disabled,.btn.primary[aria-disabled="true"]{background:var(--paper-2);color:var(--sub);border-color:var(--faint);box-shadow:none;transform:none;cursor:not-allowed}
+.thanks{color:var(--ink)}
+/* Accept: the terms checkbox gates the button */
+.agree{display:flex;align-items:flex-start;gap:12px;font:500 16px/1.45 var(--body);color:var(--ink);cursor:pointer;width:fit-content;max-width:100%}
+.agree input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--cobalt);cursor:pointer}
+.agree a{color:var(--cobalt)}
+.agree-hint{margin:-14px 0 0;color:#a3341f}
+/* Welcome: name in the heading, the dates as a postmark (the invitation's envelope, delivered), Slack as the one action */
+.wel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 28px;flex-wrap:wrap}
+.wel-hi{display:flex;flex-direction:column;gap:10px;min-width:0}
+.postmark{flex:none;margin:0 6px 0 0;width:124px;height:124px;border-radius:50%;display:grid;place-content:center;justify-items:center;gap:2px;text-align:center;color:var(--cobalt);border:2.5px solid currentColor;box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 7px currentColor;transform:rotate(-9deg);position:relative}
+.postmark::after{content:"";position:absolute;right:100%;top:30%;width:70px;height:40%;margin-right:-6px;opacity:.75;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 40' preserveAspectRatio='none'><g fill='none' stroke='%231f3fd1' stroke-width='2.4' stroke-linecap='round'><path d='M2 6 C12 2, 22 10, 32 6 S52 2, 68 6'/><path d='M2 20 C12 16, 22 24, 32 20 S52 16, 68 20'/><path d='M2 34 C12 30, 22 38, 32 34 S52 30, 68 34'/></g></svg>") center/100% 100% no-repeat}
+.postmark span{font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase}
+.postmark b{font:400 17px/1.1 var(--display);color:var(--ink);white-space:nowrap}
+.slack{position:relative;display:flex;align-items:center;gap:16px;padding:18px 20px;margin-top:6px;background:var(--paper-2);color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:var(--sketch);box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.slack:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.slack:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+.slack .tape{position:absolute;top:-12px;left:22px;width:74px;height:22px;background:var(--mustard);opacity:.75;transform:rotate(-4deg)}
+.slack-mark{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--cobalt);color:var(--paper-2);border:2px solid var(--ink);font:400 32px/1 var(--display)}
+.slack-t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.slack-t b{font:400 24px/1.15 var(--display)}
+.slack-t span{color:var(--sub);font-size:15px;line-height:1.4}
+.slack-go{flex:none;font:700 16px/1 var(--body);color:var(--paper-2);background:var(--cobalt);border:2px solid var(--ink);border-radius:999px;padding:12px 18px}
+.terms{margin:0}.terms a{color:var(--cobalt)}
+.wstat{border:2px solid var(--ink);border-radius:12px;background:var(--paper-2);padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.wstat-h{margin:0;font:700 16px/1.2 var(--body);color:var(--ink)}
+.wstat-h .hand{font:700 22px/1 var(--hand);color:var(--coral);margin-left:4px}
+.wstat ul{list-style:none;margin:0;padding:0}
+.wstat li{display:grid;grid-template-columns:26px 190px minmax(0,1fr);align-items:center;gap:10px;padding:9px 0;font-size:15px}
+.wstat li + li{border-top:1.5px dashed var(--faint)}
+.wstat li b{font-weight:600;color:var(--ink)}
+.wstat li [data-wt]{color:var(--sub)}
+.wstat .mk{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--body);border:2px dashed var(--faint);color:var(--paper-2)}
+.wstat li.done .mk{background:var(--cobalt);border:2px solid var(--ink)}
+.wstat li.done .mk::before{content:"✓"}
+.wstat li.old .mk{background:var(--mustard);border:2px solid var(--ink);color:var(--ink)}
+.wstat li.old .mk::before{content:"!"}
+.wstat li.done [data-wt],.wstat li.old [data-wt]{color:var(--ink)}
+.wstat [data-wnote]{margin:2px 0 0}
+@media (max-width:560px){.wstat li{grid-template-columns:26px minmax(0,1fr);row-gap:2px}.wstat li [data-wt]{grid-column:2}}
+@media (max-width:560px){.slack{flex-wrap:wrap}.slack-go{width:100%;text-align:center}.wel-head{gap:12px;align-items:center}.postmark{width:92px;height:92px;margin:0}.postmark::after{display:none}.postmark span{font-size:9px}.postmark b{font-size:13px}}
 .btn.link{border:none;background:none;padding:16px 4px;color:var(--sub);font-weight:500;text-decoration:underline;text-decoration-style:wavy;text-decoration-color:var(--coral);text-underline-offset:5px}
 .btn:focus-visible,.choice:focus-visible,.slot:focus-visible,.seg button:focus-visible,.env-btn:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
 .cursor{position:absolute;display:flex;align-items:flex-start;gap:2px;pointer-events:none;z-index:3}
@@ -55,34 +96,54 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 
 /* envelope */
 #p-envelope{min-height:calc(100vh - 140px);align-items:center;justify-content:flex-start;position:relative}
-.collage{position:absolute;inset:-40px -10vw auto -10vw;height:110%;z-index:0;pointer-events:none;overflow:hidden}
-.collage svg{width:100%;height:100%}
+.collage{position:fixed;inset:0;z-index:0;pointer-events:none}
+/* Left and right halves are pinned to their own screen edge, so both columns stay in view at any window shape;
+   shapes that touch the top or bottom keep going past it, so the overscroll bounce never shows bare paper. */
+.collage .side{position:absolute;top:0;bottom:0;width:50%;overflow-x:clip;overflow-y:visible}
+.collage .side.l{left:0}.collage .side.r{right:0}
+@media (max-width:640px){.collage .side{width:26%}}
+.collage svg{width:100%;height:100%;overflow:visible;display:block}
 .env-wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:22px;padding-block:8px 40px;width:100%}
 .env-btn{all:unset;cursor:pointer;display:block;width:min(500px,88vw);perspective:1400px;transform:rotate(-2deg);margin-top:26px}
 .env{position:relative;width:100%;aspect-ratio:1.5;filter:drop-shadow(6px 8px 0 rgba(22,23,31,.85))}
 .env .body{position:absolute;inset:0;background:var(--paper-2);border:2px solid var(--ink);border-radius:6px}
 .env .liner{position:absolute;inset:6px;clip-path:polygon(0 0,100% 0,50% 58%);background:repeating-linear-gradient(115deg,var(--cobalt) 0 14px,var(--cobalt-2) 14px 18px)}
-.env .letter{position:absolute;left:7%;right:7%;top:10%;height:82%;background:#fffaf0;border:2px solid var(--ink);border-radius:4px;padding:22px 24px;display:flex;flex-direction:column;justify-content:center;gap:6px;transition:transform .7s cubic-bezier(.2,.8,.2,1) .45s;z-index:1}
-.env .letter p{margin:0}
 .env .pocket{position:absolute;inset:0;z-index:2;pointer-events:none}
 .env .pocket svg{width:100%;height:100%;display:block}
 .env .flap{position:absolute;inset:0;z-index:3;transform-origin:top center;transition:transform .55s ease-in,z-index 0s .3s;transform-style:preserve-3d}
 .env .flap svg{width:100%;height:100%;display:block;overflow:visible}
-.env .front-copy{position:absolute;left:8%;right:8%;bottom:9%;z-index:4;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;transition:opacity .3s}
-.env .to{font:700 clamp(22px,4vw,30px)/1.05 var(--hand);color:var(--ink);transform:rotate(-3deg)}
-.env .to small{display:block;font:500 15px/1.3 var(--body);color:var(--sub);transform:rotate(3deg);margin-top:6px}
-.env .stamp{position:absolute;right:6%;top:8%;z-index:4;width:68px;height:82px;background:var(--paper-2);border:2px dashed var(--ink);padding:4px;transform:rotate(5deg);transition:opacity .3s}
-.env .stamp svg{width:100%;height:100%;display:block}
+.env .front-copy{position:absolute;left:8%;right:8%;top:9%;z-index:4;display:flex;justify-content:center;transition:opacity .2s}
+.env .to{position:relative;font:700 clamp(24px,5.4vw,34px)/1 var(--hand);color:var(--ink);transform:rotate(-1.5deg);text-align:center;white-space:nowrap;padding-bottom:10px}
+.env .to::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:9px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 9' preserveAspectRatio='none'><path d='M2 6 C40 2, 80 8, 120 4 S180 3, 198 5' fill='none' stroke='%23f2917a' stroke-width='3' stroke-linecap='round'/></svg>") center/100% 100% no-repeat}
 .env .seal{position:absolute;left:50%;top:58%;width:64px;height:64px;margin:-32px 0 0 -32px;z-index:5;transition:opacity .25s}
 .env-btn.open .flap{transform:rotateX(180deg);z-index:0}
-.env-btn.open .seal,.env-btn.open .front-copy,.env-btn.open .stamp{opacity:0}
-.env-btn.open .letter{transform:translateY(-58%)}
+.env-btn.open .seal,.env-btn.open .front-copy{opacity:0}
 .env-title{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;position:relative}
 .env-title .wordmark{font-size:clamp(22px,2.6vw,28px);border-width:2px;background:var(--paper)}
 .env-title p{margin:0;font:400 clamp(46px,7.4vw,96px)/.9 var(--display);letter-spacing:-.02em;position:relative}
 .env-title .hand{display:inline-block;margin-left:.3em;vertical-align:baseline;font-size:clamp(30px,3.6vw,46px);line-height:1;color:var(--coral);white-space:nowrap}
 .env-hint{font:700 26px/1 var(--hand);color:var(--ink);display:flex;align-items:center;gap:10px}
 @media (prefers-reduced-motion:reduce){.env *{transition:none!important}}
+/* Opening: one View Transition from the click (see emerge()). The envelope is captured in layers
+   (back, flap, front pocket, address line, seal) and the Why page is a sheet between the back and the
+   pocket: it's inside the envelope from the first frame, the flap lifts off it, then it rises out,
+   fills the screen and settles. Stacking order is set per frame in emerge(). */
+html.vt-open .env{view-transition-name:env-back}
+html.vt-open .env .flap{view-transition-name:env-flap}
+html.vt-open .env .pocket{view-transition-name:env-front}
+html.vt-open .env .front-copy{view-transition-name:env-copy}
+html.vt-open .env .seal{view-transition-name:env-seal}
+html.vt-sheet{view-transition-name:sheet}
+::view-transition{background:var(--paper)}
+::view-transition-group(root){z-index:1}
+::view-transition-group(env-back){z-index:2}
+::view-transition-group(env-front){z-index:5}
+::view-transition-group(env-copy){z-index:7}
+::view-transition-group(env-seal){z-index:7}
+::view-transition-group(sheet){overflow:hidden;background:var(--paper)}
+::view-transition-old(root),::view-transition-old(env-back),::view-transition-old(env-flap),::view-transition-old(env-front),::view-transition-old(env-copy),::view-transition-new(sheet){animation:none}
+::view-transition-old(env-seal){animation-duration:.25s}
+::view-transition-new(sheet){block-size:100%;object-fit:cover;object-position:50% 0}
 
 /* concept */
 .concept{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:start}
@@ -161,7 +222,6 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 .board li + li{border-top:1.5px dashed var(--faint)}
 .board .you{font-weight:700}
 .prompt{font:400 clamp(26px,4vw,34px)/1.2 var(--display);margin:0}
-.foot{max-width:1080px;margin:48px auto 0;font-size:13px;color:var(--faint)}
 
 /* progress path: the whole journey up front */
 .path{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;justify-content:flex-end;font:500 13px/1.2 var(--body);color:var(--faint);list-style:none;margin:0;padding:0}
@@ -342,6 +402,7 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 @keyframes rise{from{border-left-width:0;padding-left:0}}
 @media (prefers-reduced-motion:reduce){#p-how .flow li{transition:none}}
 
+#p-accept h2 .hl{background-size:100% 74%;background-position:0 88%;background-repeat:no-repeat}
 .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 @media (max-width:640px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 .dcol{border:2px solid var(--ink);border-radius:12px;padding:18px 20px;background:var(--paper-2);display:flex;flex-direction:column;gap:12px}
@@ -383,16 +444,12 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 #p-how .sec-h{display:flex;flex-direction:column;gap:14px;margin-top:36px}
 #p-how .exp-top{gap:14px;display:flex;flex-direction:column}
 
-.tint{position:fixed;inset:0;z-index:59;pointer-events:none;mix-blend-mode:color;background:linear-gradient(135deg,#4f9bff,#1f5fe0);opacity:0;transition:opacity .7s ease}.tint.on{opacity:.85}
-.sea{position:fixed;inset:0;z-index:60;pointer-events:none;width:100vw;height:100vh;transition:opacity .7s ease}.sea.out{opacity:0}
+.sea{position:fixed;inset:0;z-index:60;pointer-events:none;width:100vw;height:100vh}
 .scalefig{margin:0}
 .scalefig .float{animation:floaty 3.2s ease-in-out infinite alternate}
 @keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-6px)}}
 @media (prefers-reduced-motion: reduce){.scalefig .float{animation:none}}
 .verdict{margin:0;font:400 clamp(24px,3vw,34px)/1.2 var(--display);max-width:26ch;text-wrap:balance}
-.batch{margin:-4px 0 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.batch .when{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--paper-2);font-weight:700;font-size:16px;color:var(--ink)}
-.batch .hand{font-family:Caveat,cursive;font-weight:700;font-size:24px;color:var(--coral);transform:rotate(-3deg)}
 /* where you are */
 .ws{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .wstep{background:var(--paper-2);border:2px solid var(--ink);border-radius:var(--sketch);transition:box-shadow .2s}
@@ -508,17 +565,6 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 .cmt-post{align-self:flex-end;font:700 13px var(--body);border:1.5px solid var(--ink);background:var(--cobalt);color:var(--paper-2);padding:6px 14px;border-radius:999px;cursor:pointer}
 .cmt textarea{font:14px var(--body);border:none;background:transparent;resize:vertical;color:var(--ink);padding:0}
 @media (max-width:820px){.docgrid{grid-template-columns:1fr}.margin{position:static}.doc{padding:22px}}
-.tour{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:26px;align-items:center}
-.demo .frame.tframe{aspect-ratio:16/9;background:#1b1f2a}
-.tshot{opacity:.8!important}
-.tframe .play{inset:auto auto 18px 22px!important;margin:0!important}
-.tshot{position:absolute;inset:0;padding:22px 24px;display:flex;flex-direction:column;gap:10px;font:14px/1.5 ui-monospace,Menlo,monospace;color:#d9e2f2;opacity:.55}
-.tshot b{color:#f2915f} .tline.dim{color:#8a93a6} .tline.ans{color:#9cc7ec;font-family:var(--body);font-size:16px}
-.chap{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.chap li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:11px 0;font-weight:600;font-size:15px}
-.chap li + li{border-top:1.5px dashed var(--faint)}
-.chap .ts{font:700 20px/1 var(--hand);color:var(--coral)}
-@media (max-width:720px){.tour{grid-template-columns:1fr}}
 .reel{transform-box:view-box}
 #p-why.reading .bt.on .r1{animation:spin1 2.2s cubic-bezier(.12,.6,.22,1) both}
 #p-why.reading .bt.on .r2{animation:spin2 3s cubic-bezier(.12,.6,.22,1) both}
@@ -551,11 +597,15 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 
 <section class="page" id="p-envelope">
   <div class="collage" aria-hidden="true">
-    <svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice">
-      <g filter="url(#streak)"><rect x="40" y="-20" width="130" height="430" fill="var(--cobalt)"/><rect x="1010" y="-30" width="170" height="380" fill="var(--cobalt)"/><rect x="930" y="430" width="120" height="360" fill="var(--cobalt)"/></g>
-      <g filter="url(#crayon)"><path d="M190 760 A300 300 0 0 1 490 460 L490 760 Z" fill="var(--cobalt)"/><rect x="180" y="-10" width="120" height="300" fill="var(--ink)"/><path d="M880 140 A170 170 0 0 1 1050 310 L880 310 Z" fill="var(--mustard)"/><path d="M0 470 L300 560 L0 640 Z" fill="var(--coral)"/><path d="M1060 520 A150 150 0 0 0 1210 670 L1210 520 Z" fill="var(--ink)"/></g>
+    <div class="side l"><svg viewBox="0 0 600 760" preserveAspectRatio="xMinYMid meet">
+      <g filter="url(#streak)"><rect x="40" y="-1600" width="130" height="2010" fill="var(--cobalt)"/></g>
+      <g filter="url(#crayon)"><path d="M190 760 A300 300 0 0 1 490 460 L490 2400 L190 2400 Z" fill="var(--cobalt)"/><rect x="180" y="-1600" width="120" height="1890" fill="var(--ink)"/><path d="M0 470 L300 560 L0 640 Z" fill="var(--coral)"/></g>
+    </svg></div>
+    <div class="side r"><svg viewBox="600 0 600 760" preserveAspectRatio="xMaxYMid meet">
+      <g filter="url(#streak)"><rect x="1010" y="-1600" width="170" height="1950" fill="var(--cobalt)"/><rect x="930" y="430" width="120" height="2000" fill="var(--cobalt)"/></g>
+      <g filter="url(#crayon)"><path d="M880 140 A170 170 0 0 1 1050 310 L880 310 Z" fill="var(--mustard)"/><path d="M1060 520 A150 150 0 0 0 1210 670 L1210 520 Z" fill="var(--ink)"/></g>
       <g filter="url(#rough)"><path d="M1040 60 A120 120 0 0 0 1160 180 L1160 60 Z" fill="var(--paper)"/></g>
-    </svg>
+    </svg></div>
   </div>
   <div class="env-wrap">
     <div class="env-title">
@@ -566,17 +616,11 @@ h3{font:700 16px/1.3 var(--body);margin:0}
       <div class="env">
         <div class="body"></div>
         <div class="liner"></div>
-        <div class="letter">
-          <p class="hand" style="font-size:30px;color:var(--coral)">You're invited</p>
-          <p style="font:400 clamp(24px,4.5vw,36px)/1.02 var(--display)">Design intelligence network</p>
-          <p class="small">A 7-day experiment</p>
-        </div>
         <div class="pocket"><svg viewBox="0 0 300 200" preserveAspectRatio="none"><path d="M1 1 L150 118 L299 1 L299 199 L1 199 Z" fill="#f1e5cf" stroke="var(--ink)" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path d="M1 199 L150 104 L299 199" fill="#ecdcbf" stroke="var(--ink)" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>
         <div class="flap"><svg viewBox="0 0 300 200" preserveAspectRatio="none"><path d="M1 1 L299 1 L150 116 Z" fill="#f6ecd9" stroke="var(--ink)" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>
-        <svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#rough)"><circle cx="32" cy="32" r="27" fill="var(--coral)" stroke="var(--ink)" stroke-width="2"/></g><text x="32" y="41" text-anchor="middle" font-family="Calistoga,Georgia,serif" font-weight="400" font-size="25" fill="var(--ink)">ja</text></svg>
-        <div class="stamp" aria-hidden="true"><svg viewBox="0 0 60 72"><rect width="60" height="72" fill="var(--sky)"/><g filter="url(#crayon)"><rect x="6" y="0" width="16" height="72" fill="var(--cobalt)"/><path d="M60 30 A26 26 0 0 0 34 56 L60 56 Z" fill="var(--cobalt)"/><path d="M24 72 A14 14 0 0 1 38 58 L38 72 Z" fill="var(--mustard)"/></g></svg></div>
+        <svg class="seal" viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#rough)"><circle cx="32" cy="32" r="27" fill="var(--coral)" stroke="var(--ink)" stroke-width="2"/></g></svg>
         <div class="front-copy">
-          <div class="to">For a designer we admire<small>A 7-day experiment</small></div>
+          <div class="to">For a designer we admire</div>
         </div>
       </div>
     </button>
@@ -692,14 +736,14 @@ h3{font:700 16px/1.3 var(--body);margin:0}
   </div>
   <div class="dctl">
     <div><b>See it, control it</b><span>Review what your layer learned. Delete or edit any part, or all of it, any time.</span></div>
-    <div><b>Ends in 7 days</b><span>Others lose access when the experiment ends, unless you choose to stay.</span></div>
+    <div><b>Runs 12/14 – 12/20</b><span>Others lose access when the experiment ends, unless you choose to stay.</span></div>
   </div>
+  <label class="agree"><input type="checkbox" id="agree"><span>I've read and agree to the <a href="https://app.notion.com/p/July-AI-Design-Intelligence-Network-Terms-432c6fc4dec28157a0d0d4ff33ef5408" target="_blank" rel="noopener">experiment terms ↗</a></span></label>
   <div class="actions">
-    <a class="btn primary" id="accept-btn" href="#welcome">Accept the invitation<span class="arr" aria-hidden="true">&#8594;</span></a>
+    <a class="btn primary" id="accept-btn" href="#welcome" aria-disabled="true">Accept the invitation<span class="arr" aria-hidden="true">&#8594;</span></a>
     <a class="btn link" href="#notnow">Not now</a>
   </div>
-  <p class="batch"><span class="when"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>12/14 – 12/20</span><span class="hand">first batch of 5!</span></p>
-  <p class="small" style="margin:0">By accepting you agree to the experiment terms. <a href="#accept" style="color:var(--cobalt)">Read the full terms</a></p>
+  <p class="small agree-hint" id="agree-hint" role="status" hidden>Tick the box above to confirm you've read the terms.</p>
 </section>
 
 <section class="page narrow" id="p-notnow" data-step="3" hidden>
@@ -712,34 +756,38 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 
 
 <section class="page narrow" id="p-welcome" data-step="4" hidden>
-  <p class="eyebrow">you're in</p>
-  <h2>Welcome to the first batch.</h2>
-  <p class="acct" data-acct hidden></p>
-  <p class="batch" style="margin:0"><span class="when"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>12/14 – 12/20</span><span class="hand">you + 4 other designers</span></p>
-  <p class="sub" style="margin:0">Your whales account is linked to the experiment. Next we'll check what's already done on it and skip it: connect Claude Code, upload work you've shipped, review your sessions. First, a quick tour of how you'll use it.</p>
-  <div class="tour">
-    <div class="demo"><span class="tape" aria-hidden="true"></span><span class="tape r" aria-hidden="true"></span>
-      <div class="frame tframe">
-        <div class="tshot" aria-hidden="true"><div class="tline"><b>&gt;</b> ask Ruolan's layer where this flow should start</div><div class="tline dim">whales · reading Ruolan's past decisions…</div><div class="tline ans">“Start from the moment they're worried: the pay date.”</div></div>
-        <button type="button" class="play" id="tplay"><span class="tri" aria-hidden="true"></span>Watch the tour · 2 min</button>
-      </div>
+  <div class="wel-head">
+    <div class="wel-hi">
+      <p class="eyebrow">you're in</p>
+      <h2 id="wel-title">Welcome</h2>
     </div>
-    <ol class="chap">
-      <li><span class="ts">0:00</span>What a layer is</li>
-      <li><span class="ts">0:35</span>Ask a layer inside Claude Code</li>
-      <li><span class="ts">1:15</span>Argue back, and it learns</li>
-      <li><span class="ts">1:40</span>Where to see the leaderboard</li>
-    </ol>
+    <p class="postmark" aria-label="The experiment runs 12/14 to 12/20"><span>experiment</span><b>12/14 – 12/20</b><span>2026</span></p>
   </div>
-  <p class="demo-cap" id="tnote" style="margin:0"></p>
-  <div class="actions"><a class="btn primary" href="#layer">Get set up<span class="arr" aria-hidden="true">&#8594;</span></a><span class="small">Takes about 5 minutes.</span></div>
+  <p class="acct" data-acct hidden></p>
+  <p class="sub" style="margin:0"><b class="thanks">Thanks for joining.</b> Signing in with Google set up your whales account, or connected the one you already had. Setup for the experiment opens soon, and we'll let you know when it's ready. In the meantime, join the experiment Slack to stay in the loop on updates and next steps.</p>
+  <div class="wstat" id="wstat" hidden>
+    <p class="wstat-h">Your whales setup <span class="hand">so far</span></p>
+    <ul>
+      <li data-w="account"><span class="mk" aria-hidden="true"></span><b>whales account</b><span data-wt></span></li>
+      <li data-w="connect"><span class="mk" aria-hidden="true"></span><b>Claude Code</b><span data-wt></span></li>
+      <li data-w="upload"><span class="mk" aria-hidden="true"></span><b>Work uploaded</b><span data-wt></span></li>
+      <li data-w="sessions"><span class="mk" aria-hidden="true"></span><b>Claude Code sessions</b><span data-wt></span></li>
+    </ul>
+    <p class="small" data-wnote></p>
+  </div>
+  <a class="slack" href="https://join.slack.com/share/enQtMTI4NTE5MTE2ODYyOTUtMDc4NjFlNDEwNDM2NGM0ZGI5NDdiYWU0MjZhYjQ3OGVjZTUxYjg3MGFlZDJiYWRmNTk0NTlkMGU2ZmZjNjA4Yw" target="_blank" rel="noopener"><span class="tape" aria-hidden="true"></span>
+    <span class="slack-mark" aria-hidden="true">#</span>
+    <span class="slack-t"><b>Join the experiment Slack</b><span>Updates and next steps for the experiment are posted here.</span></span>
+    <span class="slack-go">Join<span aria-hidden="true"> ↗</span></span>
+  </a>
+  <p class="small terms">Want to look over what you agreed to? <a href="https://app.notion.com/p/July-AI-Design-Intelligence-Network-Terms-432c6fc4dec28157a0d0d4ff33ef5408" target="_blank" rel="noopener">Read the experiment terms ↗</a></p>
 </section>
 
 <section class="page narrow" id="p-layer" data-step="5" hidden>
   <p class="eyebrow">let's get you set up</p>
   <h2 id="ws-title">2 things left before you're ready</h2>
   <p class="acct" data-acct hidden></p>
-  <p class="sub" style="margin:0">We checked your whales account and skipped anything you've already done. <span class="example">sample account</span></p>
+  <p class="sub" style="margin:0">We checked your whales account and skipped anything you've already done. <span class="example" data-sample>sample account</span></p>
   <ol class="ws" id="ws">
     <li class="wstep" data-k="connect">
       <div class="wh" role="button" tabindex="0" aria-expanded="false"><span class="n">1</span><div><h3>Connect Claude Code</h3><p class="ev" data-ev></p></div><span class="cue" data-cue></span></div>
@@ -755,9 +803,9 @@ h3{font:700 16px/1.3 var(--body);margin:0}
         <p class="small" style="margin:0">Want the full setup page, or to add another machine? <a class="ext" href="https://whales.gojuly.ai/mcp" target="_blank" rel="noopener">Open whales.gojuly.ai/mcp ↗</a></p>
       </div>
       <div class="wb" data-body="old">
-        <p style="margin:0">You're on plugin <b data-have>0.6.2</b>. Version <b data-latest>0.8.5</b> is out. Re-run the installer to update:</p>
+        <p style="margin:0">You're on plugin <b data-have>0.6.2</b>. Version <b data-latest>0.8.5</b> is out. Re-run the installer, then start a new Claude Code session so whales sees the new version:</p>
         <div class="cmd"><code>curl -fsSL https://whales.gojuly.ai/install.sh | bash</code><button type="button" class="copy2">Copy</button></div>
-        <div class="status" role="status"><span class="pulse"></span><span>Waiting for plugin <span data-latest>0.8.5</span>…</span></div>
+        <div class="status" role="status"><span class="pulse"></span><span>Waiting for a Claude Code session on plugin <span data-latest>0.8.5</span>…</span></div>
       </div>
     </li>
     <li class="wstep" data-k="upload">
@@ -898,17 +946,18 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 </main>
 <button type="button" class="readctl" id="readctl" hidden aria-hidden="true" tabindex="-1">▶ Read it with me</button>
 <a class="back" id="back" href="#" hidden><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M20 8 C14 4, 9 10, 3 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M8 2 L2 7 L8 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>back</a>
-<p class="foot">Prototype of the experiment invitation. Data wording is a draft until the privacy doc is final.</p>
 
 <script>
 const ORDER=["why","how","accept","welcome","layer","setup","in"];
 const LABELS=["Why this","How it works","Your data","Welcome","Get set up","Your sessions","Begin"];
-function show(){
+function showPage(){
   let h=(location.hash||"").slice(1);
   if(h==="invite"||h==="problem"||h==="approach") h="why";
   if(h!=="notnow" && !ORDER.includes(h)) h="envelope";
   // Setup follows the signed-in account: no account yet, back to Accept to sign in.
   if(["welcome","layer","setup","in"].includes(h) && !window.__acct){ location.replace("#accept"); return; }
+  // Setup isn't open yet ("Set up coming soon"): its pages go back to Welcome.
+  if(["layer","setup","in"].includes(h)){ location.replace("#welcome"); return; }
   document.querySelectorAll("section.page").forEach(s=>s.hidden=s.id!=="p-"+h);
   document.querySelector(".top .wordmark").style.visibility=h==="envelope"?"hidden":"visible";
   const back=document.getElementById("back");
@@ -932,17 +981,61 @@ function show(){
   if(h==="envelope") document.getElementById("envelope").classList.remove("open");
   window.scrollTo(0,0);
 }
-addEventListener("hashchange",show); show();
+addEventListener("hashchange",showPage); showPage();
 
 const env=document.getElementById("envelope");
 env.addEventListener("click",()=>{
-  if(env.classList.contains("open")) return;
-  env.classList.add("open");
+  if(env.classList.contains("open")||env.dataset.opening) return;
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  setTimeout(()=>{location.hash="why";},reduce?0:1500);
+  if(reduce||!document.startViewTransition){ env.classList.add("open"); setTimeout(()=>{location.hash="why";},reduce?0:600); return; }
+  emerge();
 });
+// The Why page itself comes out of the envelope, in one View Transition from the click: the page sits
+// inside as a sheet, the flap lifts off it, it rises out from behind the front pocket, straightens as it
+// grows a touch past the screen, then settles. Timings in ms from the click.
+function emerge(){
+  const root=document.documentElement, el=env.querySelector(".env"), r=el.getBoundingClientRect();
+  const W=innerWidth, H=innerHeight, ew=el.offsetWidth, eh=el.offsetHeight, tilt=-2, rad=tilt*Math.PI/180;
+  // Sheet = 86% x 82% of the envelope, centred 3% below its middle, turned with it.
+  const w=ew*.86, h=eh*.82, off=eh*.03, cx=r.left+r.width/2-off*Math.sin(rad), cy=r.top+r.height/2+off*Math.cos(rad);
+  const x=cx-w/2, y=cy-h/2, rise=eh*.6, D=2050;
+  env.dataset.opening=1; // the envelope is captured closed; the flap opens inside the transition
+  root.classList.add("vt-open");
+  const t=document.startViewTransition(()=>{ root.classList.add("vt-sheet"); history.pushState(null,"","#why"); showPage(); });
+  const SH="0 0 0 2px rgba(22,23,31,1), 6px 8px 0 rgba(22,23,31,.85)", NO="0 0 0 0px rgba(22,23,31,0), 0px 0px 0 rgba(22,23,31,0)";
+  const k=(ms,X,Y,ww,hh,rot,z,br,sh,easing)=>({offset:ms/D,width:ww+"px",height:hh+"px",transform:`translate(${X}px,${Y}px) rotate(${rot}deg)`,zIndex:z,borderRadius:br+"px",boxShadow:sh,easing});
+  t.ready.then(()=>{
+    root.animate([
+      k(0,   x,y,w,h,tilt,4,6,SH,"linear"),
+      k(480, x,y,w,h,tilt,4,6,SH,"cubic-bezier(.25,.8,.3,1)"),
+      k(1030,x,y-rise,w,h,tilt,4,6,SH,"linear"),
+      k(1045,x,y-rise,w,h,tilt,9,6,SH,"cubic-bezier(.6,0,.25,1)"),
+      k(1750,-W*.015,-H*.015,W*1.03,H*1.03,0,9,2,NO,"cubic-bezier(.3,0,.3,1)"),
+      k(D,   0,0,W,H,0,9,0,NO,"linear"),
+    ],{duration:D,fill:"both",pseudoElement:"::view-transition-group(sheet)"});
+    // Flap: turn up about its top edge (as the CSS .open state does), passing behind the sheet halfway.
+    const fp="::view-transition-group(env-flap)", cs=getComputedStyle(root,fp), base=cs.transform==="none"?"":cs.transform;
+    const fh=parseFloat(cs.height), pivot=parseFloat(cs.transformOrigin.split(" ")[1])||fh/2;
+    const flip=deg=>`${base} translateY(${-pivot}px) perspective(1400px) rotateX(${deg}deg) translateY(${pivot}px)`;
+    root.animate([
+      {offset:0,transform:flip(0),zIndex:6,easing:"ease-in"},
+      {offset:.5,transform:flip(90),zIndex:6,easing:"linear"},
+      {offset:.501,transform:flip(90.2),zIndex:3,easing:"ease-out"},
+      {offset:1,transform:flip(180),zIndex:3},
+    ],{duration:550,fill:"both",pseudoElement:fp});
+    const cp="::view-transition-group(env-copy)", cc=getComputedStyle(root,cp), cbase=cc.transform==="none"?"":cc.transform;
+    const hinge=env.querySelector(".front-copy").offsetTop+(parseFloat(cc.transformOrigin.split(" ")[1])||parseFloat(cc.height)/2);
+    const cflip=deg=>`${cbase} translateY(${-hinge}px) perspective(1400px) rotateX(${deg}deg) translateY(${hinge}px)`;
+    root.animate([
+      {offset:0,transform:cflip(0),opacity:1,easing:"ease-in"},
+      {offset:.5,transform:cflip(90),opacity:1},
+      {offset:.501,transform:cflip(90),opacity:0},
+      {offset:1,transform:cflip(90),opacity:0},
+    ],{duration:550,fill:"both",pseudoElement:cp});
+  }).catch(()=>{});
+  t.finished.finally(()=>{root.classList.remove("vt-open","vt-sheet"); delete env.dataset.opening;});
+}
 
-document.getElementById("tplay").addEventListener("click",()=>{document.getElementById("tnote").textContent="The tour video arrives before 12/14.";});
 document.getElementById("play").addEventListener("click",()=>{document.getElementById("vnote").textContent="The video arrives Dec 9. This frame is from a real session.";});
 
 {
@@ -962,15 +1055,33 @@ const CUE={done:["✓ done","ok"],have:["ready to review","go"],old:["update","n
 function steps(d){
   const c=d.connect;
   return {
-    connect: c.status==="connected"?["done","Claude Code · plugin "+c.plugin_version+" · last used "+c.last_used]
-           : c.status==="outdated"?["old","Connected · last used "+c.last_used]
+    connect: c.status==="connected"?["done",["Claude Code",c.plugin_version&&"plugin "+c.plugin_version,c.last_used&&"last used "+c.last_used].filter(Boolean).join(" · ")]
+           : c.status==="outdated"?["old","Connected"+(c.last_used?" · last used "+c.last_used:"")]
            : ["none","Not connected yet"],
-    upload: d.upload.count>0?["done",d.upload.summary]:["none","Nothing uploaded yet"],
+    upload: d.upload.count>0?["done",d.upload.summary||d.upload.count+" uploaded"]:["none","Nothing uploaded yet"],
     review: d.sessions.count>=NEED?["have",d.sessions.count+" Claude Code sessions so far · your latest 3 are ready"]
            : ["few",d.sessions.count+" of "+NEED+" Claude Code sessions"]
   };
 }
 const opened=new Set(); let cur="part";
+// Welcome's "Your whales setup so far": the same state, read-only while setup is paused.
+function renderWelcome(d){
+  const box=document.getElementById("wstat"); if(!box||!window.__acct)return;
+  if(d.unknown){box.hidden=true;return;}
+  const a=window.__acct, c=d.connect, pl=(n,one,many)=>n+" "+(n===1?one:many);
+  const rows={
+    account:["done",a.newAccount===true?"Created with your Google sign-in":a.newAccount===false?"Your existing account, now linked":"Linked to your Google sign-in"],
+    connect:c.status==="connected"?["done","Connected"+(c.plugin_version?" · plugin "+c.plugin_version:"")]
+           :c.status==="outdated"?["old","Connected · plugin "+c.plugin_version+" ("+c.latest_version+" is out)"]
+           :["none","Not connected yet"],
+    upload:d.upload.count>0?["done",d.upload.summary||pl(d.upload.count,"item","items")]:["none","Nothing yet"],
+    sessions:d.sessions.count>0?["done",pl(d.sessions.count,"session","sessions")+" so far"]:["none","None yet"],
+  };
+  box.querySelectorAll("li").forEach(li=>{const [st,t]=rows[li.dataset.w];li.className=st;li.querySelector("[data-wt]").textContent=t;});
+  const todo=Object.values(rows).some(([st])=>st!=="done");
+  box.querySelector("[data-wnote]").textContent=todo?"Anything not done yet, we'll walk you through when setup opens.":"You're all set. We'll let you know when setup opens.";
+  box.hidden=false;
+}
 function render(){
   const d=STATES[cur], st=steps(d); let first=null, left=0;
   document.querySelectorAll(".wstep").forEach(li=>{
@@ -992,10 +1103,33 @@ function render(){
   const dots=document.getElementById("sdots"); dots.textContent="";
   for(let i=0;i<NEED;i++){const e=document.createElement("i");if(i<d.sessions.count)e.className="on";dots.appendChild(e);}
   const h=document.createElement("span");h.className="hand";h.textContent=d.sessions.count+" of "+NEED;dots.appendChild(h);
+  renderWelcome(d);
   document.getElementById("ws-title").textContent=left===0?"You're set up. One thing to check.":left===1?"1 thing left before you're ready":left+" things left before you're ready";
 }
+// Signed in for real: while Claude Code isn't connected or is out of date, re-check every 5s
+// (only while the tab is visible, for at most 20 minutes) so the step ticks off on its own.
+let poll=null;
+function watchConnect(){
+  clearInterval(poll); if(cur!=="live"||STATES.live.connect.status==="connected")return;
+  const until=Date.now()+20*60*1000;
+  poll=setInterval(async()=>{
+    if(Date.now()>until){clearInterval(poll);return;}
+    if(document.hidden)return;
+    try{
+      const next=await whalesApi.onboardingState();
+      const was=STATES.live;
+      if(JSON.stringify(next)===JSON.stringify(was))return;
+      STATES.live=next; render();
+      if(next.connect.status==="connected")clearInterval(poll);
+    }catch(e){if(e.status===401)clearInterval(poll);}
+  },5000);
+}
 window.__setAcct=a=>{
-  window.__acct=a; if(a.state){STATES.live=a.state;cur="live";}else cur=a.st; opened.clear(); render(); if(window.__upMail)window.__upMail(a.mail);
+  window.__acct=a; if(a.state){STATES.live=a.state;cur="live";}else cur=a.st;
+  document.querySelectorAll("[data-sample]").forEach(e=>e.hidden=!!a.state);
+  watchConnect(); opened.clear(); render(); if(window.__upMail)window.__upMail(a.mail);
+  const first=(a.name||"").includes("@")?"":(a.name||"").trim().split(/\s+/)[0];
+  document.getElementById("wel-title").textContent=first?"Welcome, "+first:"Welcome";
   document.querySelectorAll("[data-acct]").forEach(p=>{
     p.textContent="";
     const av=document.createElement("span");av.className="av";av.textContent=a.name[0];
@@ -1092,29 +1226,35 @@ addEventListener("hashchange",center);center();}
 }
 
 {
+// How long "Linked. Welcome, <name>." stays up before the whales sweep in.
+const LINKED_HOLD=2200;
 const btn=document.getElementById("accept-btn");
 const BODY="#7fb3e3",INK="#16336b",NAVY="#1d4486",MID="#3f78bd",BELLY="#eef5fc",PINK="#e9aac6",FIN="#9cc7ec",DEEPW="40,110,210";
 const hash=(i,j)=>{const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)};
+// Accept -> Welcome: a band of sea sweeps across with a pod of whales swimming through it. It covers the
+// whole screen for a moment, the page switches underneath (done()), and its trailing edge uncovers Welcome.
 function run(done){
   const cv=document.createElement("canvas");cv.className="sea";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);
-  const tint=document.createElement("div");tint.className="tint";tint.setAttribute("aria-hidden","true");document.body.appendChild(tint);requestAnimationFrame(()=>tint.classList.add("on"));
   const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
   const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
   const g=document.createElement("canvas");g.width=g.height=160;const gx=g.getContext("2d"),id=gx.createImageData(160,160);
   for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=40;}gx.putImageData(id,0,0);
   const grain=ctx.createPattern(g,"repeat");
-  const sc=Math.min(1.1,Math.max(.55,W/1350));
-  const STEP=8,DUR=8600;
-  // mother, calf (follows her path), and a second adult crossing the other way
-  const whales=[
-    {L:700*sc,x:W*.18,y:H+420*sc,h:-1.0,v:.34,a:.36,T:3400,ph:0,delay:0,Tz:4200,pz:-1.2,seed:1},
-    {L:360*sc,follow:0,lag:700,side:150*sc,delay:0,Tz:3600,pz:-.6,seed:2},
-    {L:560*sc,x:W+380*sc,y:H*.18,h:Math.PI-.38,v:.32,a:.42,T:3000,ph:1.6,delay:1500,Tz:3800,pz:-1.6,seed:3}];
+  const WOB=46; // how far the wavy edges swing either side
+  const BAND=W*1.25+160, START=-W*.1, END=W+BAND+WOB*2, MS=2000, SPEED=(END-START)/MS; // px per ms
+  const lead=el=>START+SPEED*el, trail=el=>lead(el)-BAND;
+  const STEP=8,DUR=MS+400;
+  const L0=Math.min(W*.5,900), rows=Math.max(3,Math.min(7,Math.round(H/(L0*.42))));
+  // Two lines of whales: one leading the wave, one at its trailing edge, so Welcome appears right behind their tails.
+  const whales=[...Array(rows*2)].map((_,n)=>{const r=n%rows,back=n>=rows,j=hash(n,7),L=L0*(.7+.35*hash(n,3));
+    const head=back?START-BAND+L+30+j*L*.25:START-BAND*(.1+.25*j);
+    const y=H*(r+(back?1:.5))/rows+(hash(n,5)-.5)*H/rows*.35;
+    return {L,x:head,y:back?y%H:y,h:-.05+hash(n,9)*.1,v:SPEED,a:.07,T:700+hash(n,11)*300,ph:hash(n,13)*6,delay:0,Tz:30000,pz:1.3,seed:n+1};});
   whales.forEach((w,k)=>{const H_=(i)=>hash(i,w.seed);
     w.blocks=[...Array(9)].map((_,i)=>[.12+i*.075+H_(i)*.03,.5+H_(i+20)*.35,.055+H_(i+40)*.05,.4+H_(i+60)*.3,H_(i+80)<.7]);
     w.pinks=[...Array(6)].map((_,i)=>[.15+H_(i+100)*.5,-.2+H_(i+120)*.8,.016+H_(i+140)*.016]);
     w.ticks=[...Array(22)].map((_,i)=>[.08+H_(i+160)*.7,(H_(i+180)-.3)*1.2]);
-    w.wake=[];w.wasUp=false;if(w.follow!=null)return;
+    w.wake=[];w.wasUp=true;if(w.follow!=null)return;
     w.tr=[[w.x,w.y]];let x=w.x,y=w.y;
     for(let t=STEP;t<=DUR;t+=STEP){const th=w.h+w.a*Math.sin(2*Math.PI*t/w.T+w.ph)-w.a*Math.sin(w.ph),v=w.v*(1+.3*Math.sin(t/260));x+=Math.cos(th)*v*STEP;y+=Math.sin(th)*v*STEP;w.tr.push([x,y]);}});
   function pos(w,t){if(w.follow!=null){const m=whales[w.follow],p=pos(m,t-w.lag),q=pos(m,t-w.lag-40),dx=p[0]-q[0],dy=p[1]-q[1],mm=Math.hypot(dx,dy)||1;return [p[0]-dy/mm*w.side,p[1]+dx/mm*w.side];}
@@ -1175,38 +1315,39 @@ function run(done){
     c.restore();}
   const parts=[];
   function foam(x,y,n,spd,r,life){for(let k=0;k<n;k++){const a=Math.random()*7,v=spd*(.3+Math.random());parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:r*(.4+Math.random()),life,max:life});}}
-  const caust=[...Array(30)].map(()=>({x:Math.random()*W,y:Math.random()*H,l:20+Math.random()*60,a:-.3+Math.random()*.6,v:.2+Math.random()*.6}));
-  const t0=performance.now();let last=t0;
+  const caust=[...Array(40)].map(()=>({x:Math.random()*BAND,y:Math.random()*H,l:20+Math.random()*70,a:-.3+Math.random()*.6}));
+  // a wavy, moving vertical edge at x0
+  const edge=(x0,el,ph)=>{const pts=[];for(let y=-30;y<=H+30;y+=18)pts.push([x0+WOB*.6*Math.sin(y/170+el/150+ph)+WOB*.4*Math.sin(y/61+ph*2.3),y]);return pts;};
+  const t0=performance.now();let last=t0,switched=false;
   function frame(now){const el=now-t0,dt=Math.min(40,now-last);last=now;ctx.clearRect(0,0,W,H);
-    const fin=Math.min(1,el/600);
-    // transparent blue water
-    const wg=ctx.createLinearGradient(0,0,W,H);wg.addColorStop(0,"rgba(70,150,255,"+(.13*fin)+")");wg.addColorStop(1,"rgba(25,90,235,"+(.2*fin)+")");
-    ctx.fillStyle=wg;ctx.fillRect(0,0,W,H);ctx.globalAlpha=.22*fin;ctx.fillStyle=grain;ctx.fillRect(0,0,W,H);
-    ctx.globalAlpha=.4*fin;ctx.strokeStyle="#ffffff";ctx.lineCap="round";ctx.lineWidth=1.3;
-    caust.forEach(s=>{const x=(s.x+el*s.v*.05)%W;ctx.beginPath();ctx.moveTo(x,s.y);ctx.quadraticCurveTo(x+s.l*.5,s.y+Math.sin(el/600+s.x)*6,x+s.l,s.y+Math.sin(s.a)*s.l*.3);ctx.stroke();});
-    ctx.globalAlpha=1;
+    const X1=lead(el),X0=trail(el),front=edge(X1,el,0),back=edge(X0,el,2.1);
+    const band=new Path2D();front.forEach((p,i)=>i?band.lineTo(p[0],p[1]):band.moveTo(p[0],p[1]));back.slice().reverse().forEach(p=>band.lineTo(p[0],p[1]));band.closePath();
+    // opaque sea, deeper toward the front
+    const wg=ctx.createLinearGradient(X0,0,X1,H);wg.addColorStop(0,"#3f86e6");wg.addColorStop(1,"#1f4fc0");
+    ctx.fillStyle=wg;ctx.fill(band);
+    ctx.save();ctx.clip(band);
+    ctx.globalAlpha=.22;ctx.fillStyle=grain;ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha=.35;ctx.strokeStyle="#ffffff";ctx.lineCap="round";ctx.lineWidth=1.4;
+    caust.forEach(c=>{const x=X0+c.x;ctx.beginPath();ctx.moveTo(x,c.y);ctx.quadraticCurveTo(x+c.l*.5,c.y+Math.sin(el/300+c.x)*6,x+c.l,c.y+Math.sin(c.a)*c.l*.3);ctx.stroke();});
+    ctx.restore();ctx.globalAlpha=1;
+    // foam along both edges: a thick broken white line and a thin one behind it
+    [[front,-1],[back,1]].forEach(([pts,side])=>{
+      ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=7;ctx.lineCap="round";ctx.setLineDash([60,14,22,12]);ctx.lineDashOffset=-el*.3;
+      ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+      ctx.strokeStyle="rgba(207,230,250,.8)";ctx.lineWidth=3;ctx.setLineDash([30,18]);
+      ctx.beginPath();pts.forEach((p,i)=>{const x=p[0]+side*16;i?ctx.lineTo(x,p[1]):ctx.moveTo(x,p[1]);});ctx.stroke();ctx.setLineDash([]);});
+    if(Math.random()<.9){const p=front[Math.floor(Math.random()*front.length)];foam(p[0],p[1],3,1.2,7,450);}
+    // whales
     const models=[];
-    whales.forEach(w=>{const t=el-w.delay;if(t<-50)return;const z=depth(w,t),m=build(w,t,z);models.push([w,m,z]);
-      w.wake.push([m.tail[0],m.tail[1],el,z]);while(w.wake.length&&el-w.wake[0][2]>1100)w.wake.shift();
-      const up=z>.86;
-      if(up&&!w.wasUp){ // surfacing: blow and break water
-        const bh=m.P(Math.round(m.N*.16),0);foam(bh[0],bh[1],60,m.L*.0035,m.L*.016,900);foam(m.head[0],m.head[1],40,m.L*.003,m.L*.012,700);}
-      w.wasUp=up;
-      if(z>.7&&Math.random()<.9){const k=Math.random(),i=Math.round(k*m.N*.85),sd=Math.random()<.5?1:-1,p=m.P(i,sd*m.hw*wid(k)*1.05);foam(p[0],p[1],2,.4,m.L*.008,500);}});
-    // watercolour dabs trailing each whale, like the brush marks around a painted whale
-    whales.forEach(w=>{const L=w.L;for(let i=2;i<w.wake.length;i+=3){const [x,y,tt,zz]=w.wake[i],[px,py]=w.wake[i-2];const dx=x-px,dy=y-py,mm=Math.hypot(dx,dy)||1,age=(el-tt)/1100;
-        for(const side of [-1,1]){const spr=side*(L*.07+age*L*.16),X=x-dy/mm*spr,Y=y+dx/mm*spr;ctx.save();ctx.translate(X,Y);ctx.rotate(Math.atan2(dy,dx)+side*.5+((i*7)%5-2)*.08);
-          ctx.globalAlpha=(.25+.35*zz)*(1-age);ctx.fillStyle=(i%2)?"#8cc4ee":"#b9dcf6";const len=L*(.03+.02*((i*13)%3)),wd=L*.012;ctx.beginPath();ctx.roundRect(-len/2,-wd/2,len,wd,wd/2);ctx.fill();ctx.restore();}}});
-    ctx.globalAlpha=1;
-    // shadows on the sea floor, further and softer the higher the whale
-    models.forEach(([w,m,z])=>{ctx.save();ctx.filter="blur("+(8+8*z)+"px)";ctx.fillStyle="rgba(10,40,100,"+(.08+.06*(1-z))+")";ctx.translate(m.L*(.02+.03*z),m.L*(.03+.04*z));ctx.fill(m.body);m.fins.forEach(f=>ctx.fill(f));ctx.restore();});
-    models.sort((a,b)=>a[2]-b[2]).forEach(([w,m,z])=>{drawWhale(w,m,z);
-      if(z>.75){const a=(z-.75)/.25,h=m.head,d=m.dir[0];ctx.strokeStyle="rgba(255,255,255,"+(.8*a)+")";ctx.lineWidth=3+4*a;ctx.lineCap="round";
-        ctx.beginPath();ctx.arc(h[0]-d[0]*m.hw*.2,h[1]-d[1]*m.hw*.2,m.hw*1.35,Math.atan2(d[1],d[0])-1.1,Math.atan2(d[1],d[0])+1.1);ctx.stroke();}});
+    whales.forEach(w=>{const z=depth(w,el),m=build(w,el,z);models.push([w,m,z]);});
+    models.forEach(([w,m,z])=>{ctx.save();ctx.filter="blur(10px)";ctx.fillStyle="rgba(10,40,100,.18)";ctx.translate(m.L*.04,m.L*.05);ctx.fill(m.body);m.fins.forEach(f=>ctx.fill(f));ctx.restore();});
+    models.forEach(([w,m,z])=>drawWhale(w,m,z));
     for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue;}p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vx*=.96;p.vy*=.96;
-      ctx.globalAlpha=Math.min(1,p.life/p.max*1.4)*.75;ctx.fillStyle=(i%3)?"#ffffff":"#cfe6fa";ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.4-p.life/p.max*.4),0,7);ctx.fill();}
+      ctx.globalAlpha=Math.min(1,p.life/p.max*1.4)*.8;ctx.fillStyle=(i%3)?"#ffffff":"#cfe6fa";ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.4-p.life/p.max*.4),0,7);ctx.fill();}
     ctx.globalAlpha=1;
-    if(el<DUR-400)requestAnimationFrame(frame);else{done();cv.classList.add("out");tint.classList.remove("on");setTimeout(()=>{cv.remove();tint.remove();},800);}}
+    // the band spans the whole screen from here on until its trailing edge arrives: switch pages underneath
+    if(!switched&&X1-WOB>=W&&X0+WOB<=0){switched=true;done();}
+    if(X0-WOB<W)requestAnimationFrame(frame);else{if(!switched)done();cv.remove();}}
   requestAnimationFrame(frame);
 }
 function join(){
@@ -1217,10 +1358,17 @@ function join(){
 }
 const auth=document.getElementById("auth");
 function pane(p){auth.querySelectorAll(".apane").forEach(x=>x.hidden=x.dataset.pane!==p);}
+// The terms checkbox gates Accept: until it's ticked the button is greyed out and only points at the box.
+const agree=document.getElementById("agree"), hint=document.getElementById("agree-hint");
+agree.addEventListener("change",()=>{btn.setAttribute("aria-disabled",agree.checked?"false":"true"); if(agree.checked)hint.hidden=true;});
 if(btn){btn.addEventListener("click",e=>{
   e.preventDefault();
+  if(!agree.checked){hint.hidden=false; agree.focus(); return;}
   // Already signed in: go straight on. Otherwise sign in first, without leaving the invitation.
-  if(window.__acct){join();return;}
+  if(window.__acct){
+    if(window.__acct.state&&!window.WHALES_CONFIG.preview) whalesApi.acceptExperiment().then(acc=>{if(acc){window.__acct.newAccount=acc.new_account;render();}});
+    join();return;
+  }
   pane("start"); auth.showModal(); document.getElementById("auth-google").focus();
 });}
 document.getElementById("auth-google").onclick=async()=>{
@@ -1231,9 +1379,11 @@ document.getElementById("auth-google").onclick=async()=>{
     const u=await whalesApi.signInWithGoogle();
     h.textContent="Linking your whales account…"; s.textContent="Checking what's already set up for "+u.email+".";
     const state=await whalesApi.onboardingState();
-    h.textContent="Linked. Welcome, "+u.name.split(" ")[0]+"."; s.textContent=u.newUser?"Your whales account is ready.":"We found your existing whales account.";
-    window.__setAcct({name:u.name,mail:u.email,state});
-    setTimeout(()=>{auth.close();join();},900);
+    const acc=await whalesApi.acceptExperiment();
+    const fresh=acc?acc.new_account:u.newUser;
+    h.textContent="Linked. Welcome, "+u.name.split(" ")[0]+"."; s.textContent=fresh?"Your whales account is ready.":"We found your existing whales account.";
+    window.__setAcct({name:u.name,mail:u.email,state,newAccount:fresh});
+    setTimeout(()=>{auth.close();join();},LINKED_HOLD);
   }catch(e){
     pane("start"); err.textContent=e instanceof TypeError?"Can't reach whales at "+window.WHALES_CONFIG.apiBase+". Is the backend running?":e.message; err.hidden=false;
   }
@@ -1255,8 +1405,8 @@ auth.querySelectorAll(".accts button").forEach(b=>b.onclick=()=>{
   setTimeout(()=>{
     auth.querySelector("[data-linkh]").textContent="Linked. Welcome, "+name.split(" ")[0]+".";
     auth.querySelector("[data-links]").textContent=b.dataset.st==="new"?"Your whales account is ready.":"We found your existing whales account.";
-    window.__setAcct({name,mail,st:b.dataset.st});
-    setTimeout(()=>{auth.close();join();},900);
+    window.__setAcct({name,mail,st:b.dataset.st,newAccount:b.dataset.st==="new"});
+    setTimeout(()=>{auth.close();join();},LINKED_HOLD);
   },900);
 });
 }
