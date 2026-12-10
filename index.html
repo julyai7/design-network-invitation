@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Design Intelligence Network invitation · onboarding draft</title>
-<meta name="claude:search" content="An invitation to a 7-day design experiment, opened from an envelope. It walks through the problem, how it works and data promises before an accept button, which opens an in-page sign-in pop-up (Continue with Google, prototype sample accounts) that links a whales account, then branches setup by that account's state: connect Claude Code, upload work, review sessions. Warm paper collage style with crayon shapes and handwritten notes.">
+<meta name="claude:search" content="An invitation to a 7-day design experiment, opened from an envelope. It walks through the problem, how it works and data promises before an accept button, which opens an in-page sign-in pop-up (Continue with Google) that links a whales account, then branches setup by that account's state: connect Claude Code, upload work, review sessions. Warm paper collage style with crayon shapes and handwritten notes.">
 <meta name="description" content="An invitation to a 7-day design experiment from July AI.">
 <script src="config.js"></script>
 <script src="api.js"></script>
@@ -43,6 +43,8 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 .btn{font:700 17px/1 var(--body);border-radius:var(--sketch);padding:16px 24px;border:2px solid var(--ink);background:var(--paper-2);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:10px;transition:transform .15s}
 .btn.primary{background:var(--cobalt);color:var(--paper-2);border-color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
 .btn.primary:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:disabled,.btn.primary:disabled{background:var(--paper-2);color:var(--sub);border-color:var(--faint);box-shadow:none;transform:none;cursor:not-allowed}
+.thanks{color:var(--ink)}
 .btn.link{border:none;background:none;padding:16px 4px;color:var(--sub);font-weight:500;text-decoration:underline;text-decoration-style:wavy;text-decoration-color:var(--coral);text-underline-offset:5px}
 .btn:focus-visible,.choice:focus-visible,.slot:focus-visible,.seg button:focus-visible,.env-btn:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
 .cursor{position:absolute;display:flex;align-items:flex-start;gap:2px;pointer-events:none;z-index:3}
@@ -161,7 +163,6 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 .board li + li{border-top:1.5px dashed var(--faint)}
 .board .you{font-weight:700}
 .prompt{font:400 clamp(26px,4vw,34px)/1.2 var(--display);margin:0}
-.foot{max-width:1080px;margin:48px auto 0;font-size:13px;color:var(--faint)}
 
 /* progress path: the whole journey up front */
 .path{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;justify-content:flex-end;font:500 13px/1.2 var(--body);color:var(--faint);list-style:none;margin:0;padding:0}
@@ -716,7 +717,7 @@ h3{font:700 16px/1.3 var(--body);margin:0}
   <h2>Welcome to the first batch.</h2>
   <p class="acct" data-acct hidden></p>
   <p class="batch" style="margin:0"><span class="when"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>12/14 – 12/20</span><span class="hand">you + 4 other designers</span></p>
-  <p class="sub" style="margin:0">Your whales account is linked to the experiment. Next we'll check what's already done on it and skip it: connect Claude Code, upload work you've shipped, review your sessions. First, a quick tour of how you'll use it.</p>
+  <p class="sub" style="margin:0"><b class="thanks">Thank you for signing up and joining.</b> Your whales account is linked to the experiment. Setup opens before the experiment starts on 12/14, and we'll let you know when it's ready. Until then, here's a quick tour of how you'll use it.</p>
   <div class="tour">
     <div class="demo"><span class="tape" aria-hidden="true"></span><span class="tape r" aria-hidden="true"></span>
       <div class="frame tframe">
@@ -732,14 +733,14 @@ h3{font:700 16px/1.3 var(--body);margin:0}
     </ol>
   </div>
   <p class="demo-cap" id="tnote" style="margin:0"></p>
-  <div class="actions"><a class="btn primary" href="#layer">Get set up<span class="arr" aria-hidden="true">&#8594;</span></a><span class="small">Takes about 5 minutes.</span></div>
+  <div class="actions"><button type="button" class="btn primary" disabled>Set up coming soon</button><span class="small">You're all signed up. Nothing else to do for now.</span></div>
 </section>
 
 <section class="page narrow" id="p-layer" data-step="5" hidden>
   <p class="eyebrow">let's get you set up</p>
   <h2 id="ws-title">2 things left before you're ready</h2>
   <p class="acct" data-acct hidden></p>
-  <p class="sub" style="margin:0">We checked your whales account and skipped anything you've already done. <span class="example">sample account</span></p>
+  <p class="sub" style="margin:0">We checked your whales account and skipped anything you've already done. <span class="example" data-sample>sample account</span></p>
   <ol class="ws" id="ws">
     <li class="wstep" data-k="connect">
       <div class="wh" role="button" tabindex="0" aria-expanded="false"><span class="n">1</span><div><h3>Connect Claude Code</h3><p class="ev" data-ev></p></div><span class="cue" data-cue></span></div>
@@ -755,9 +756,9 @@ h3{font:700 16px/1.3 var(--body);margin:0}
         <p class="small" style="margin:0">Want the full setup page, or to add another machine? <a class="ext" href="https://whales.gojuly.ai/mcp" target="_blank" rel="noopener">Open whales.gojuly.ai/mcp ↗</a></p>
       </div>
       <div class="wb" data-body="old">
-        <p style="margin:0">You're on plugin <b data-have>0.6.2</b>. Version <b data-latest>0.8.5</b> is out. Re-run the installer to update:</p>
+        <p style="margin:0">You're on plugin <b data-have>0.6.2</b>. Version <b data-latest>0.8.5</b> is out. Re-run the installer, then start a new Claude Code session so whales sees the new version:</p>
         <div class="cmd"><code>curl -fsSL https://whales.gojuly.ai/install.sh | bash</code><button type="button" class="copy2">Copy</button></div>
-        <div class="status" role="status"><span class="pulse"></span><span>Waiting for plugin <span data-latest>0.8.5</span>…</span></div>
+        <div class="status" role="status"><span class="pulse"></span><span>Waiting for a Claude Code session on plugin <span data-latest>0.8.5</span>…</span></div>
       </div>
     </li>
     <li class="wstep" data-k="upload">
@@ -898,7 +899,6 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 </main>
 <button type="button" class="readctl" id="readctl" hidden aria-hidden="true" tabindex="-1">▶ Read it with me</button>
 <a class="back" id="back" href="#" hidden><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M20 8 C14 4, 9 10, 3 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M8 2 L2 7 L8 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>back</a>
-<p class="foot">Prototype of the experiment invitation. Data wording is a draft until the privacy doc is final.</p>
 
 <script>
 const ORDER=["why","how","accept","welcome","layer","setup","in"];
@@ -909,6 +909,8 @@ function show(){
   if(h!=="notnow" && !ORDER.includes(h)) h="envelope";
   // Setup follows the signed-in account: no account yet, back to Accept to sign in.
   if(["welcome","layer","setup","in"].includes(h) && !window.__acct){ location.replace("#accept"); return; }
+  // Setup isn't open yet ("Set up coming soon"): its pages go back to Welcome.
+  if(["layer","setup","in"].includes(h)){ location.replace("#welcome"); return; }
   document.querySelectorAll("section.page").forEach(s=>s.hidden=s.id!=="p-"+h);
   document.querySelector(".top .wordmark").style.visibility=h==="envelope"?"hidden":"visible";
   const back=document.getElementById("back");
@@ -962,10 +964,10 @@ const CUE={done:["✓ done","ok"],have:["ready to review","go"],old:["update","n
 function steps(d){
   const c=d.connect;
   return {
-    connect: c.status==="connected"?["done","Claude Code · plugin "+c.plugin_version+" · last used "+c.last_used]
-           : c.status==="outdated"?["old","Connected · last used "+c.last_used]
+    connect: c.status==="connected"?["done",["Claude Code",c.plugin_version&&"plugin "+c.plugin_version,c.last_used&&"last used "+c.last_used].filter(Boolean).join(" · ")]
+           : c.status==="outdated"?["old","Connected"+(c.last_used?" · last used "+c.last_used:"")]
            : ["none","Not connected yet"],
-    upload: d.upload.count>0?["done",d.upload.summary]:["none","Nothing uploaded yet"],
+    upload: d.upload.count>0?["done",d.upload.summary||d.upload.count+" uploaded"]:["none","Nothing uploaded yet"],
     review: d.sessions.count>=NEED?["have",d.sessions.count+" Claude Code sessions so far · your latest 3 are ready"]
            : ["few",d.sessions.count+" of "+NEED+" Claude Code sessions"]
   };
@@ -994,8 +996,28 @@ function render(){
   const h=document.createElement("span");h.className="hand";h.textContent=d.sessions.count+" of "+NEED;dots.appendChild(h);
   document.getElementById("ws-title").textContent=left===0?"You're set up. One thing to check.":left===1?"1 thing left before you're ready":left+" things left before you're ready";
 }
+// Signed in for real: while Claude Code isn't connected or is out of date, re-check every 5s
+// (only while the tab is visible, for at most 20 minutes) so the step ticks off on its own.
+let poll=null;
+function watchConnect(){
+  clearInterval(poll); if(cur!=="live"||STATES.live.connect.status==="connected")return;
+  const until=Date.now()+20*60*1000;
+  poll=setInterval(async()=>{
+    if(Date.now()>until){clearInterval(poll);return;}
+    if(document.hidden)return;
+    try{
+      const next=await whalesApi.onboardingState();
+      const was=STATES.live;
+      if(JSON.stringify(next)===JSON.stringify(was))return;
+      STATES.live=next; render();
+      if(next.connect.status==="connected")clearInterval(poll);
+    }catch(e){if(e.status===401)clearInterval(poll);}
+  },5000);
+}
 window.__setAcct=a=>{
-  window.__acct=a; if(a.state){STATES.live=a.state;cur="live";}else cur=a.st; opened.clear(); render(); if(window.__upMail)window.__upMail(a.mail);
+  window.__acct=a; if(a.state){STATES.live=a.state;cur="live";}else cur=a.st;
+  document.querySelectorAll("[data-sample]").forEach(e=>e.hidden=!!a.state);
+  watchConnect(); opened.clear(); render(); if(window.__upMail)window.__upMail(a.mail);
   document.querySelectorAll("[data-acct]").forEach(p=>{
     p.textContent="";
     const av=document.createElement("span");av.className="av";av.textContent=a.name[0];
