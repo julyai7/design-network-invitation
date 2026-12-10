@@ -1225,6 +1225,8 @@ addEventListener("hashchange",center);center();}
 }
 
 {
+// How long "Linked. Welcome, <name>." stays up before the whales sweep in.
+const LINKED_HOLD=2200;
 const btn=document.getElementById("accept-btn");
 const BODY="#7fb3e3",INK="#16336b",NAVY="#1d4486",MID="#3f78bd",BELLY="#eef5fc",PINK="#e9aac6",FIN="#9cc7ec",DEEPW="40,110,210";
 const hash=(i,j)=>{const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)};
@@ -1380,7 +1382,7 @@ document.getElementById("auth-google").onclick=async()=>{
     const fresh=acc?acc.new_account:u.newUser;
     h.textContent="Linked. Welcome, "+u.name.split(" ")[0]+"."; s.textContent=fresh?"Your whales account is ready.":"We found your existing whales account.";
     window.__setAcct({name:u.name,mail:u.email,state,newAccount:fresh});
-    setTimeout(()=>{auth.close();join();},900);
+    setTimeout(()=>{auth.close();join();},LINKED_HOLD);
   }catch(e){
     pane("start"); err.textContent=e instanceof TypeError?"Can't reach whales at "+window.WHALES_CONFIG.apiBase+". Is the backend running?":e.message; err.hidden=false;
   }
@@ -1403,7 +1405,7 @@ auth.querySelectorAll(".accts button").forEach(b=>b.onclick=()=>{
     auth.querySelector("[data-linkh]").textContent="Linked. Welcome, "+name.split(" ")[0]+".";
     auth.querySelector("[data-links]").textContent=b.dataset.st==="new"?"Your whales account is ready.":"We found your existing whales account.";
     window.__setAcct({name,mail,st:b.dataset.st,newAccount:b.dataset.st==="new"});
-    setTimeout(()=>{auth.close();join();},900);
+    setTimeout(()=>{auth.close();join();},LINKED_HOLD);
   },900);
 });
 }
