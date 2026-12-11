@@ -439,7 +439,13 @@ html.vt-sheet{view-transition-name:sheet}
 .demo-row .play{font-size:20px;padding:16px 26px}
 .demo video{width:100%;height:100%;object-fit:cover;display:block;background:var(--ink)}
 .demo.playing .play{display:none}
-@media (max-width:560px){.demo-row .play{font-size:15px;padding:9px 14px;gap:8px}.demo-row .tri{border-left-width:9px;border-top-width:6px;border-bottom-width:6px}}
+.demo .frame::after{content:"";position:absolute;inset:0;background:rgba(14,16,32,.5);pointer-events:none;transition:opacity .3s}
+.demo.playing .frame::after{opacity:0}
+.demo .frame{cursor:pointer}.demo.playing .frame{cursor:auto}
+.demo-row .play{z-index:1;font-size:34px;padding:26px 48px;gap:20px;box-shadow:6px 6px 0 var(--ink)}
+.demo-row .tri{border-left-width:28px;border-top-width:18px;border-bottom-width:18px}
+@media (hover:hover){.demo-row .frame:hover .play{transform:scale(1.04)}}
+@media (max-width:560px){.demo-row .play{font-size:22px;padding:14px 24px;gap:12px;box-shadow:4px 4px 0 var(--ink)}.demo-row .tri{border-left-width:18px;border-top-width:11px;border-bottom-width:11px}}
 
 #p-how .moves-h{margin-top:30px}
 #p-how .exp{margin-top:20px}
@@ -685,7 +691,7 @@ html.vt-sheet{view-transition-name:sheet}
     <div class="demo">
       <div class="frame">
         <video id="intro" preload="none" playsinline poster="media/whales-intro-poster.jpg" aria-label="whales: a 52-second introduction"><source src="media/whales-intro.mp4" type="video/mp4"></video>
-        <button type="button" class="play" id="play"><span class="tri" aria-hidden="true"></span>Watch · 52 s</button>
+        <button type="button" class="play" id="play"><span class="tri" aria-hidden="true"></span>Watch</button>
       </div>
     </div>
     <p class="demo-cap" id="vnote">A one-minute introduction to whales and the design network.</p>
@@ -1036,14 +1042,16 @@ function emerge(){
       {offset:1,transform:cflip(90),opacity:0},
     ],{duration:550,fill:"both",pseudoElement:cp});
   }).catch(()=>{});
-  t.finished.finally(()=>{root.classList.remove("vt-open","vt-sheet"); delete env.dataset.opening;});
+  t.finished.finally(()=>{root.classList.remove("vt-open","vt-sheet"); delete env.dataset.opening;
+    // pushState fires no hashchange, so the Why page's guided read (and anything else listening) hears about it here.
+    dispatchEvent(new HashChangeEvent("hashchange"));});
 }
 
 // The intro video only loads when someone presses Watch; then it plays with sound and native controls.
-document.getElementById("play").addEventListener("click",()=>{
-  const v=document.getElementById("intro"); v.controls=true; v.closest(".demo").classList.add("playing");
-  v.play().catch(()=>{});
-});
+{const v=document.getElementById("intro"), demo=v.closest(".demo");
+const start=()=>{if(demo.classList.contains("playing"))return; v.controls=true; demo.classList.add("playing"); v.play().catch(()=>{});};
+document.getElementById("play").addEventListener("click",start);
+demo.querySelector(".frame").addEventListener("click",start);}
 
 {
 // Each preview state has the shape GET /api/onboarding/state will return.
