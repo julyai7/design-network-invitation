@@ -433,7 +433,8 @@ html.vt-sheet{view-transition-name:sheet}
 .btn:hover .arr,.btn.nudge .arr{transform:translateX(4px)}
 .demo-row{max-width:none;width:100%;display:flex;flex-direction:column;gap:12px;margin-top:8px}
 .demo-row .demo{transform:none}
-.demo-row .frame{aspect-ratio:16/9;box-shadow:8px 8px 0 var(--cobalt)}
+.demo-row .frame{aspect-ratio:4/3;box-shadow:8px 8px 0 var(--cobalt)}
+.demo-row .demo{width:min(100%,calc(70vh * 4 / 3));align-self:center}
 .demo-k{margin:0;font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--coral)}
 .demo-cap{margin:6px 0 0;font-size:15px;color:var(--sub);max-width:62ch}
 .demo-row .play{font-size:20px;padding:16px 26px}
@@ -690,7 +691,7 @@ html.vt-sheet{view-transition-name:sheet}
     <p class="demo-k">Why we're building this</p>
     <div class="demo">
       <div class="frame">
-        <video id="intro" preload="none" playsinline poster="media/whales-intro-poster.jpg" aria-label="whales: a 52-second introduction"><source src="media/whales-intro.mp4" type="video/mp4"></video>
+        <video id="intro" preload="none" playsinline poster="media/whales-intro-poster.jpg" aria-label="whales: a 49-second introduction"><source src="media/whales-intro.mp4" type="video/mp4"></video>
         <button type="button" class="play" id="play"><span class="tri" aria-hidden="true"></span>Watch</button>
       </div>
     </div>
