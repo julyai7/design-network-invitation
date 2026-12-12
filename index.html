@@ -986,6 +986,8 @@ function showPage(){
     // A saved sign-in is still loading: remember where they were, and go back there once it has.
     if(window.whalesApi && whalesApi.hasToken() && !window.WHALES_CONFIG.preview) window.__wanted=h;
     location.replace("#accept"); return; }
+  // Signed in but never accepted (e.g. through "Already accepted? Sign in"): accept first.
+  if(["welcome","layer","setup","in"].includes(h) && window.__acct.accepted===false){ location.replace("#accept"); return; }
   // Setup isn't open to designers yet: its pages go back to Welcome, except for the internal team.
   if(["layer","setup","in"].includes(h) && !isTeam()){ location.replace("#welcome"); return; }
   document.querySelectorAll("section.page").forEach(s=>s.hidden=s.id!=="p-"+h);
@@ -1406,7 +1408,7 @@ if(btn){btn.addEventListener("click",e=>{
   // Already signed in: go straight on. Otherwise sign in first, without leaving the invitation.
   if(window.__acct){
     if(window.__acct.state&&!window.WHALES_CONFIG.preview) whalesApi.acceptExperiment().then(acc=>{if(acc){window.__acct.newAccount=acc.new_account;render();}});
-    join();return;
+    window.__acct.accepted=true; join();return;
   }
   openAuth("accept");
 });}
@@ -1435,14 +1437,20 @@ document.getElementById("auth-google").onclick=async()=>{
     const state=await whalesApi.onboardingState();
     const first=u.name.split(" ")[0];
     if(authMode==="signin"){
+      const ok=await whalesApi.accepted();
+      window.__setAcct({name:u.name,mail:u.email,state,newAccount:u.newUser,accepted:ok!==false});
+      if(ok===false){
+        // Signed in, but this account never accepted: the invitation first, then the terms box.
+        h.textContent="You haven't accepted yet"; s.textContent=u.email+" is signed in, but hasn't accepted the invitation. Taking you to it.";
+        setTimeout(()=>{auth.close(); location.hash="why";},2600); return;
+      }
       h.textContent="Welcome back, "+first+"."; s.textContent="Taking you to your welcome page.";
-      window.__setAcct({name:u.name,mail:u.email,state,newAccount:u.newUser});
       setTimeout(proceed,1200); return;
     }
     const acc=await whalesApi.acceptExperiment();
     const fresh=acc?acc.new_account:u.newUser;
     h.textContent="Linked. Welcome, "+first+"."; s.textContent=fresh?"Your whales account is ready.":"We found your existing whales account.";
-    window.__setAcct({name:u.name,mail:u.email,state,newAccount:fresh});
+    window.__setAcct({name:u.name,mail:u.email,state,newAccount:fresh,accepted:true});
     setTimeout(proceed,LINKED_HOLD);
   }catch(e){
     pane("start"); err.textContent=e instanceof TypeError?"Can't reach whales at "+window.WHALES_CONFIG.apiBase+". Is the backend running?":e.message; err.hidden=false;
@@ -1451,10 +1459,12 @@ document.getElementById("auth-google").onclick=async()=>{
 // Signed in on an earlier visit: restore the account from the saved token.
 if(!window.WHALES_CONFIG.preview && whalesApi.hasToken()){
   const done=()=>document.documentElement.classList.remove("returning");
-  whalesApi.me().then(async m=>{window.__setAcct({name:m.name||m.email,mail:m.email,state:await whalesApi.onboardingState()});
+  whalesApi.me().then(async m=>{const [state,ok]=await Promise.all([whalesApi.onboardingState(),whalesApi.accepted().catch(()=>null)]);
+    window.__setAcct({name:m.name||m.email,mail:m.email,state,accepted:ok!==false});
     const w=window.__wanted; window.__wanted=null; const at=location.hash.slice(1);
-    if(w && at==="accept") location.replace("#"+w);
-    // Signed in before: the envelope is behind them, so open on their welcome page.
+    if(ok===false){ if(w) location.replace("#accept"); }
+    else if(w && at==="accept") location.replace("#"+w);
+    // Accepted before: the envelope is behind them, so open on their welcome page.
     else if(!at || at==="envelope") location.replace("#welcome");
     done();})
     .catch(e=>{if(e.status===401)whalesApi.signOut(); done();});

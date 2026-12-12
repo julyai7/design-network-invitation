@@ -5,6 +5,7 @@
 //   GET  /api/auth/me                (Bearer) -> UserResponse
 //   GET  /api/onboarding/state       (Bearer) -> { connect, upload, sessions }
 //   POST /api/design-network/accept  (Bearer) {terms_accepted} -> { accepted_at, new_account }
+//   GET  /api/design-network/me      (Bearer) -> { accepted_at | null }
 (function () {
   const TOKEN_KEY = "whales_invite_token";
   const base = () => window.WHALES_CONFIG.apiBase.replace(/\/$/, "");
@@ -103,7 +104,19 @@
     }
   }
 
+  // Has this account accepted the invitation? true / false, or null when the backend can't say
+  // (no such endpoint yet, 404): the caller then lets them through, as before the check existed.
+  async function accepted() {
+    try {
+      return !!(await request("/api/design-network/me", { auth: true })).accepted_at;
+    } catch (e) {
+      if (e.status === 404) return null;
+      throw e;
+    }
+  }
+
   window.whalesApi = {
+    accepted,
     signInWithGoogle,
     acceptExperiment,
     me: () => request("/api/auth/me", { auth: true }),
