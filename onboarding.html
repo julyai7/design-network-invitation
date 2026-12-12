@@ -89,6 +89,8 @@ a{color:inherit}
 .mk.todo circle{fill:none;stroke:var(--ink);stroke-width:2}
 .mk.unk circle{fill:none;stroke:var(--faint);stroke-width:2;stroke-dasharray:3 3}
 .mk.done circle{fill:var(--cobalt);stroke:var(--ink);stroke-width:2}
+.mk.err circle{fill:var(--amber);stroke:var(--ink);stroke-width:2}
+.mk.err text{font:700 13px var(--body);fill:var(--paper-2)}
 .mk.done path{stroke:var(--paper-2);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .mk.na circle{fill:var(--paper-3);stroke:none}
 .mk.draw circle{animation:fill .25s ease .15s both}
@@ -137,6 +139,14 @@ ol.howto{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;f
 .poster img{width:100%;height:100%;object-fit:cover;display:block}
 .drop{border:1.5px dashed var(--faint);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .files{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.flist{display:flex;flex-direction:column}
+.flist .f{display:grid;grid-template-columns:28px 1fr auto auto;align-items:center;gap:12px;min-height:44px;border-top:1.5px dashed var(--faint);font-size:15px}
+.flist .f:first-child{border-top:0}
+.phone{width:390px;height:720px;margin:0 auto;border:2px solid var(--ink);border-radius:36px;background:var(--paper);overflow:hidden;display:flex;flex-direction:column}
+.phone .top{padding:0 20px}.phone .strip{display:none}
+.phone .body{width:auto;padding:16px 20px;margin:0;gap:16px}
+.phone .display{font-size:28px}
+.phone .row{grid-template-columns:28px 1fr}.phone .row .st{grid-column:2}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg button{border:1.5px solid var(--ink);background:var(--paper-2);border-radius:999px;padding:8px 16px;font-size:13px}
 .seg button.on{background:var(--ink);color:var(--paper-2)}
@@ -175,7 +185,7 @@ const ACCOUNTS = {
   cursor: {name:'Sample designer', email:'designer@example.com', tool:'cursor', mcp:false, upload:false, sessions:false, tag:'new to whales'},
 };
 const av = (a) => `<span class="av">${a.name[0]}</span>`;
-const mark = (k, draw) => `<svg class="mk ${k}${draw?' draw':''}" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5"/>${k==='done'?'<path d="M6.8 11.3l2.8 2.8 5.6-5.8"/>':''}</svg>`;
+const mark = (k, draw) => `<svg class="mk ${k}${draw?' draw':''}" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5"/>${k==='done'?'<path d="M6.8 11.3l2.8 2.8 5.6-5.8"/>':k==='err'?'<text x="11" y="15.5" text-anchor="middle">!</text>':''}</svg>`;
 const STEPS = ['Invite','Accept','Set up'];
 const topBar = (n) => `<div class="top"><span class="wordmark">july ai</span><div class="strip">${STEPS.map((s,i)=>`<span class="${i<n?'did':i===n?'now':''}">${i<n?'✓ ':''}${s}</span>`).join('')}</div></div>`;
 const MCP_URL = 'https://whales.gojuly.ai/mcp';
@@ -245,10 +255,11 @@ function card(a, s) {
   const r = (k, nm, st, extra='', right='') => `<div class="row ${k==='na'?'na':''} ${extra}">${mark(k, extra.includes('drawing'))}<span class="nm">${nm}</span><span class="st">${st}</span>${right}</div>`;
   const done = [];
   if (!s.unknown) { if (a.mcp) done.push(`${tool} ✓`); if (a.upload) done.push('Work uploaded ✓'); }
-  let html = `<div class="card-h"><b>Your whales setup so far</b>${s.unknown?'<button class="link sm" data-act="refresh">Refresh</button>':''}</div>`;
+  let html = `<div class="card-h"><b>Your whales setup so far</b></div>`;
   if (done.length) html += `<div class="folded">${mark('done')}<span>${done.join(' · ')}</span></div>`;
   if (s.unknown) {
-    html += r('unk', tool, "We can't see this yet.") + r('unk', 'Sessions captured', "We can't see this yet.");
+    const rf = '<button class="link sm" data-act="refresh">Refresh</button>';
+    html += r('unk', tool, "We can't see this yet.", '', rf) + r('unk', 'Sessions captured', "We can't see this yet.", '', rf);
   } else {
     const now = [];
     if (!a.mcp) now.push(r(s.drawing?'done':'todo', tool, s.drawing?'Connected':'To do', s.drawing?'drawing':''));
@@ -276,13 +287,13 @@ S.first = (s) => {
   let head, opts;
   if (s.unknown) {
     head = `Maybe. We can't see two rows.`;
-    opts = `<div class="opt"><div class="acts"><button class="btn" data-act="refresh">Refresh</button></div><p class="why">Usually a slow load, not a failed connection.</p></div>`;
+    opts = `<div class="opt"><p class="why">Usually a slow load, not a failed connection.</p></div>`;
   } else if (wrong) {
     head = `One thing tonight: pick your account.`;
     opts = `<div class="opt"><div class="acts"><button class="btn" data-go="linkhelp">Link to work@…</button><button class="link" data-act="keepsep">Keep it separate</button></div><p class="why">Linking keeps your work@… sessions in one place.</p></div>`;
   } else if (left) {
     head = `Yes, one thing. The rest by <span class="fig">12/14</span>.`;
-    opts = `<div class="opt"><div class="acts"><button class="btn" data-go="${cursor?'cursor':'connect'}">${cursor?'Connect Cursor':'Connect MCP now'}</button><button class="link" data-act="tool">${cursor?'Using Claude Code? We\'ll switch the rows':'Using Cursor? We\'ll switch the rows'}</button></div>
+    opts = `<div class="opt"><div class="acts"><button class="btn" data-go="${cursor?'cursor':'connect'}">${cursor?'Connect Cursor':'Connect whales to Claude Code'}</button><button class="link" data-act="tool">${cursor?'Using Claude Code? We\'ll switch the rows':'Using Cursor? We\'ll switch the rows'}</button></div>
 <p class="why">Works tonight. It doesn't wait for 12/14.</p><button class="link sm" style="align-self:flex-start" data-go="${cursor?'cursor':'connect'}" data-help="1">Won't connect?</button></div>
 <div class="or"><button class="link ink" data-act="close">Close for now</button><span class="small">${emailLine(a,s)}</span></div>`;
   } else {
@@ -303,9 +314,10 @@ function startPoll(i, s, outcome) {
 }
 const helpBlock = (cursor) => `<div class="inline-more"><span>Run <b>claude mcp list</b>: whales should be listed. Still missing? Restart ${cursor?'Cursor':'Claude Code'}, then try again.</span><span>Full instructions: <a href="#">whales.gojuly.ai/mcp ↗</a></span></div>`;
 S.connect = (s) => {
-  const status = s.drawing ? 'Connected' : s.timedOut ? "We can't see this yet." : s.polling ? 'Waiting for your approval…<span class="poll"><i></i></span>' : s.copied ? 'Waiting for your approval…' : 'To do';
-  const mk = s.drawing ? 'done' : s.timedOut ? 'unk' : 'todo';
+  const status = s.err ? 'whales was denied' : s.drawing ? 'Connected' : s.timedOut ? "We can't see this yet." : s.polling ? 'Waiting for your approval…<span class="poll"><i></i></span>' : s.copied ? 'Waiting for your approval…' : 'To do';
+  const mk = s.err ? 'err' : s.drawing ? 'done' : s.timedOut ? 'unk' : 'todo';
   return topBar(2) + `<div class="body"><p class="ask">Connect Claude Code to whales</p><h2 class="display">Copy, paste, approve.</h2>
+${s.err?`<div class="warn"><b>You pressed Deny, or the command errored.</b><span class="small">Nothing was shared. Run it again and press Allow.</span><div class="acts"><button class="btn" data-act="retryerr">Try again</button></div></div>`:''}
 <ol class="howto"><li>Paste this in Terminal.</li><li>In Claude Code, type <b>/mcp</b> and approve whales in the browser.</li></ol>
 <div class="cmd"><span>claude mcp add --transport http whales ${MCP_URL}</span><button data-act="copy">${s.copied?'Copied':'Copy'}</button></div>
 <div class="opt"><button class="link sm" style="align-self:flex-start" data-act="help">Won't connect?</button>${s.help?helpBlock(false):''}</div>
@@ -313,6 +325,7 @@ S.connect = (s) => {
 <div class="row">${mark(s.drawing?'todo':'na')}<span class="nm">Sessions captured</span><span class="st">${s.drawing?'Counting from your next session':'Starts once connected'}</span></div></div>
 ${s.drawing?`<div class="acts"><button class="link ink" data-go="waiting">Done for tonight</button></div>`:''}</div>`;
 };
+S.mcperr = (s) => { if (s.err === undefined) { s.copied = true; s.err = true; } return S.connect(s); };
 S.never = (s) => { if (s.timedOut === undefined) { s.copied = true; s.timedOut = true; s.help = true; } return S.connect(s); };
 
 S.returning = (s) => S.first({...s, acct: s.acct || 'linked'});
@@ -338,6 +351,9 @@ S.opens = (s) => `<div class="outside"><div class="sheet"><div class="hdr"><b>Se
 S.upload = (s) => {
   const a = {...ACCOUNTS.new, mcp:true, sessions:true, upload:!!s.uploaded};
   const files = s.files||[];
+  if (s.uploaded) return topBar(2) + `<div class="body"><h2 class="display">Uploaded. Check your files.</h2>
+<div class="card" style="padding:12px 20px"><div class="flist">${files.length?files.map((f,j)=>`<div class="f">${mark('done')}<span>${f}</span><button class="link sm" data-act="replacefile" data-k="${j}">Replace</button><button class="link sm" data-act="rmfile" data-k="${j}">Remove</button></div>`).join(''):'<p class="small">No files left. Add one to count as uploaded.</p>'}</div></div>
+<div class="acts"><button class="btn" data-go="ready" ${files.length?'':'disabled'}>Done</button><button class="link" data-act="addmore">Add more</button></div>${card(a, {...s, uploadOpen:true})}</div>`;
   return topBar(2) + `<div class="body">${ASK}<h2 class="display">Yes: upload work you've shipped.</h2>
 <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px"><div class="drop"><b>Drop files here</b><span class="small">Chat exports, screenshots, PDFs, or a Figma or website link.</span>
 <button class="link sm" data-act="addfile">Choose files</button></div>
@@ -352,6 +368,13 @@ S.expired = (s) => topBar(0) + `<div class="body"><p class="ask">Opened after 12
 <p class="lede">The experiment ran 12/14–12/20. ${s.asked?"Thanks. We'll email you about the next one.":''}</p>
 ${s.asked?'':'<div class="acts"><button class="link ink" data-act="asknext">Tell me about the next one</button></div>'}</div>`;
 
+S.phone = (s) => `<div class="outside" style="background:var(--paper-3)"><div class="phone">${topBar(2)}
+<div class="body"><h2 class="display">Yes, one thing. On a laptop.</h2>
+<div class="card"><div class="card-h"><b>Your whales setup so far</b></div><div class="grp">Do now</div>
+<div class="row">${mark('todo')}<span class="nm">Claude Code</span><span class="st">Needs a laptop</span></div>
+<div class="grp">Opens before 12/14</div><div class="row na">${mark('na')}<span class="nm">Work uploaded</span><span class="st">Later</span></div></div>
+${s.sent?`<p class="small">Sent to maya@example.com ✓ Open it on your laptop.</p>`:`<div class="acts"><button class="btn" data-act="send">Send to my laptop</button></div>`}
+<div class="footer"><button class="link" data-act="copylink">${s.linkCopied?'Link copied ✓':'Copy link'}</button></div></div></div></div>`;
 S.ops = (s) => {
   const k = s.opsAcct || 'new';
   const inner = S.first({acct:k, unknown:!!s.opsUnk});
@@ -384,11 +407,15 @@ const FRAMES = [
   ['approval-never','never','Approval never arrives','Same sitting, polling times out · row ends at unknown, help open · fallback'],
   ['back-after-not-now','invite','Back after Not now','A later evening, same link · anchor 1 · after'],
   ['expired','expired','Invite opened after 12/20','After the experiment · closed state · after'],
+  ['mcp-error','mcperr','Denied, or the command errored','Same sitting, after Deny or a failed command · one next action · fallback'],
+  ['upload-done','upload','Files listed after upload','Right after Upload succeeds · remove or replace each file · after'],
+  ['phone','phone','Opened on a phone','Any time the link opens on a phone · send it to a laptop · fallback'],
   ['ops-preview','ops','Ops preview only','Ops checks each seeded state before setup opens'],
 ];
 const LABEL = (i) => i < 16 ? String(i+1) : i < FRAMES.length-1 ? `+${i-15}` : 'Ops';
 const state = FRAMES.map(f => ({}));
 state[17].back = true;
+state[20].files = ['case-study.pdf','figma.com/file/… (link)','onboarding-v3.png']; state[20].uploaded = true;
 const view = FRAMES.map(f => f[1]);
 const win = document.getElementById('window');
 win.innerHTML = FRAMES.map((f,i)=>`<section class="fr" id="f-${f[0]}" data-i="${i}"><p class="cap"><b>${LABEL(i)} · ${f[2]}</b> — ${f[3]}</p><div class="scr"></div></section>`).join('');
@@ -437,7 +464,13 @@ win.addEventListener('click', (e) => {
     case 'editemail': s.editEmail = true; break;
     case 'saveemail': s.editEmail = false; break;
     case 'addfile': s.files = [...(s.files||[]), (s.files||[]).length ? 'figma.com/file/… (link)' : 'case-study.pdf']; break;
-    case 'doupload': s.uploaded = true; render(i); setTimeout(()=>{ view[i]='ready'; render(i); }, 900); return;
+    case 'doupload': s.uploaded = true; break;
+    case 'rmfile': s.files = s.files.filter((_,j)=>j!=+k); break;
+    case 'replacefile': s.files = s.files.map((f,j)=>j==+k ? f.replace(/(\.[a-z]+)?$/, ' (new)$1') : f); break;
+    case 'addmore': s.uploaded = false; break;
+    case 'retryerr': s.err = false; s.copied = true; startPoll(i, s, 'ok'); break;
+    case 'send': s.sent = true; break;
+    case 'copylink': s.linkCopied = true; break;
     case 'asknext': s.asked = true; break;
     case 'ops': s.opsAcct = k; break;
     case 'opsunk': s.opsUnk = b.checked; break;
@@ -473,7 +506,7 @@ document.getElementById('demo').addEventListener('click', (e) => {
     steps.forEach((f, k) => setTimeout(() => { f(); render(i); }, 1200 * (k + 1)));
     return;
   }
-  if (d==='reset') { FRAMES.forEach((f,i)=>{ state[i]={}; view[i]=f[1]; }); state[17].back = true; FRAMES.forEach((_,i)=>render(i)); document.querySelectorAll('#demo button').forEach(x=>x.classList.toggle('on', x.dataset.demo==='new')); return; }
+  if (d==='reset') { FRAMES.forEach((f,i)=>{ state[i]={}; view[i]=f[1]; }); state[17].back = true; state[20].files = ['case-study.pdf','figma.com/file/… (link)','onboarding-v3.png']; state[20].uploaded = true; FRAMES.forEach((_,i)=>render(i)); document.querySelectorAll('#demo button').forEach(x=>x.classList.toggle('on', x.dataset.demo==='new')); return; }
   const s = state[KEY]; view[KEY] = 'first'; s.closed = false;
   if (d==='unknown') { s.unknown = !s.unknown; b.classList.toggle('on', s.unknown); }
   else { s.acct = d; document.querySelectorAll('#demo [data-demo]').forEach(x=>{ if(!['unknown','reset'].includes(x.dataset.demo)) x.classList.toggle('on', x===b); }); }
