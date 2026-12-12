@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Design Intelligence Network invitation · onboarding draft</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>(function(){try{var h=location.hash.slice(1);if((!h||h==="envelope")&&!/[?&]preview/.test(location.search)&&localStorage.getItem("whales_invite_token")){var d=document.documentElement;d.classList.add("returning");setTimeout(function(){d.classList.remove("returning")},4000);}}catch(e){}})();</script><title>Design Intelligence Network invitation · onboarding draft</title>
 <meta name="claude:search" content="An invitation to a 7-day design experiment, opened from an envelope. It walks through the problem, how it works and data promises before an accept button, which opens an in-page sign-in pop-up (Continue with Google) that links a whales account, then branches setup by that account's state: connect Claude Code, upload work, review sessions. Warm paper collage style with crayon shapes and handwritten notes.">
 <meta name="description" content="An invitation to a 7-day design experiment from July AI.">
 <script src="config.js"></script>
@@ -24,6 +24,11 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;mi
 .back{position:fixed;z-index:20;left:max(16px,calc(env(safe-area-inset-left,0px) + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);box-shadow:3px 3px 0 var(--ink);display:inline-flex;align-items:center;gap:6px;font:700 22px/1 var(--hand);color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:var(--sketch);padding:6px 12px 7px;background:var(--paper-2)}
 .back:hover{color:var(--cobalt)}
 .back:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+.signin{margin-left:auto;border:0;background:none;padding:8px 2px;font:500 14px/1.2 var(--body);color:var(--sub);cursor:pointer}
+.signin b{font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2px;text-underline-offset:4px}
+.signin:hover b,.signin:focus-visible b{color:var(--cobalt)}
+@media (max-width:560px){.signin{font-size:13px}}
+html.returning #p-envelope{visibility:hidden}
 .steps{display:flex;gap:8px;align-items:center;font:600 18px/1 var(--hand);color:var(--sub)}
 .steps svg{display:block}
 main{max-width:1080px;margin:0 auto;position:relative}
@@ -67,6 +72,9 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 .slack-t span{color:var(--sub);font-size:15px;line-height:1.4}
 .slack-go{flex:none;font:700 16px/1 var(--body);color:var(--paper-2);background:var(--cobalt);border:2px solid var(--ink);border-radius:999px;padding:12px 18px}
 .terms{margin:0}.terms a{color:var(--cobalt)}
+.team{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 18px;border:2px dashed var(--ink);border-radius:12px}
+.team p{margin:0;flex:1 1 260px;font-size:14px;color:var(--sub)}
+.team-tag{font:700 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--coral);flex-basis:100%}
 .wstat{border:2px solid var(--ink);border-radius:12px;background:var(--paper-2);padding:16px 20px;display:flex;flex-direction:column;gap:8px}
 .wstat-h{margin:0;font:700 16px/1.2 var(--body);color:var(--ink)}
 .wstat-h .hand{font:700 22px/1 var(--hand);color:var(--coral);margin-left:4px}
@@ -601,6 +609,7 @@ html.vt-sheet{view-transition-name:sheet}
 <header class="top">
   <a class="wordmark" href="#">july ai</a>
   <ol class="path" id="steps" aria-label="Progress"></ol>
+  <button type="button" class="signin" id="signin" hidden>Already accepted? <b>Sign in with whales</b></button>
 </header>
 
 <main>
@@ -790,6 +799,11 @@ html.vt-sheet{view-transition-name:sheet}
     <span class="slack-t"><b>Join the experiment Slack</b><span>Updates and next steps for the experiment are posted here.</span></span>
     <span class="slack-go">Join<span aria-hidden="true"> ↗</span></span>
   </a>
+  <div class="team" id="team-next" hidden>
+    <span class="team-tag">team preview</span>
+    <p>Setup is open for July AI accounts only. Designers stop at this page until it opens for everyone.</p>
+    <a class="btn primary" href="#layer">Continue to setup<span class="arr" aria-hidden="true">&#8594;</span></a>
+  </div>
   <p class="small terms">Want to look over what you agreed to? <a href="https://app.notion.com/p/July-AI-Design-Intelligence-Network-Terms-432c6fc4dec28157a0d0d4ff33ef5408" target="_blank" rel="noopener">Read the experiment terms ↗</a></p>
 </section>
 
@@ -960,16 +974,25 @@ html.vt-sheet{view-transition-name:sheet}
 <script>
 const ORDER=["why","how","accept","welcome","layer","setup","in"];
 const LABELS=["Why this","How it works","Your data","Welcome","Get set up","Your sessions","Begin"];
+// The internal team (a @gojuly.ai Google account: the backend's ADMIN_EMAIL_DOMAIN) can walk the
+// setup pages before they open to designers. A display rule only: these pages hold nothing private.
+function isTeam(){ return !!window.__acct && /@gojuly\.ai$/i.test((window.__acct.mail||"").trim()); }
 function showPage(){
   let h=(location.hash||"").slice(1);
   if(h==="invite"||h==="problem"||h==="approach") h="why";
   if(h!=="notnow" && !ORDER.includes(h)) h="envelope";
   // Setup follows the signed-in account: no account yet, back to Accept to sign in.
-  if(["welcome","layer","setup","in"].includes(h) && !window.__acct){ location.replace("#accept"); return; }
-  // Setup isn't open yet ("Set up coming soon"): its pages go back to Welcome.
-  if(["layer","setup","in"].includes(h)){ location.replace("#welcome"); return; }
+  if(["welcome","layer","setup","in"].includes(h) && !window.__acct){
+    // A saved sign-in is still loading: remember where they were, and go back there once it has.
+    if(window.whalesApi && whalesApi.hasToken() && !window.WHALES_CONFIG.preview) window.__wanted=h;
+    location.replace("#accept"); return; }
+  // Signed in but never accepted (e.g. through "Already accepted? Sign in"): accept first.
+  if(["welcome","layer","setup","in"].includes(h) && window.__acct.accepted===false){ location.replace("#accept"); return; }
+  // Setup isn't open to designers yet: its pages go back to Welcome, except for the internal team.
+  if(["layer","setup","in"].includes(h) && !isTeam()){ location.replace("#welcome"); return; }
   document.querySelectorAll("section.page").forEach(s=>s.hidden=s.id!=="p-"+h);
   document.querySelector(".top .wordmark").style.visibility=h==="envelope"?"hidden":"visible";
+  document.getElementById("signin").hidden=h!=="envelope" || !!window.__acct;
   const back=document.getElementById("back");
   back.hidden=h==="envelope";
   back.setAttribute("href", h==="notnow" ? "#accept" : (ORDER.indexOf(h)>0 ? "#"+ORDER[ORDER.indexOf(h)-1] : "#envelope"));
@@ -1146,6 +1169,8 @@ window.__setAcct=a=>{
   watchConnect(); opened.clear(); render(); if(window.__upMail)window.__upMail(a.mail);
   const first=(a.name||"").includes("@")?"":(a.name||"").trim().split(/\s+/)[0];
   document.getElementById("wel-title").textContent=first?"Welcome, "+first:"Welcome";
+  document.getElementById("team-next").hidden=!isTeam();
+  document.getElementById("signin").hidden=true;
   document.querySelectorAll("[data-acct]").forEach(p=>{
     p.textContent="";
     const av=document.createElement("span");av.className="av";av.textContent=a.name[0];
@@ -1383,10 +1408,25 @@ if(btn){btn.addEventListener("click",e=>{
   // Already signed in: go straight on. Otherwise sign in first, without leaving the invitation.
   if(window.__acct){
     if(window.__acct.state&&!window.WHALES_CONFIG.preview) whalesApi.acceptExperiment().then(acc=>{if(acc){window.__acct.newAccount=acc.new_account;render();}});
-    join();return;
+    window.__acct.accepted=true; join();return;
   }
-  pane("start"); auth.showModal(); document.getElementById("auth-google").focus();
+  openAuth("accept");
 });}
+// Two ways into the dialog: Accept (sign in, then record the acceptance) and the envelope's
+// "Already accepted? Sign in" (sign in only, then straight to Welcome).
+let authMode="accept";
+const START=auth.querySelector('[data-pane="start"]'), COPY={
+  accept:[START.querySelector(".eyebrow").textContent,START.querySelector("h3").textContent,START.querySelector(".sub").textContent],
+  signin:["welcome back","Sign in with whales","Use the Google account you accepted the invitation with. We'll take you to your welcome page."]};
+function openAuth(mode){
+  authMode=mode; const c=COPY[mode];
+  START.querySelector(".eyebrow").textContent=c[0]; START.querySelector("h3").textContent=c[1]; START.querySelector(".sub").textContent=c[2];
+  START.querySelector(".small:not([data-autherr])").hidden=mode==="signin";
+  pane("start"); auth.showModal(); document.getElementById("auth-google").focus();
+}
+// After sign-in: Accept plays the whale sweep; a returning sign-in goes straight to Welcome.
+function proceed(){ auth.close(); if(authMode==="signin") location.hash="welcome"; else join(); }
+document.getElementById("signin").addEventListener("click",()=>openAuth("signin"));
 document.getElementById("auth-google").onclick=async()=>{
   if(window.WHALES_CONFIG.preview){pane("pick");auth.querySelector(".accts button").focus();return;}
   const h=auth.querySelector("[data-linkh]"), s=auth.querySelector("[data-links]"), err=auth.querySelector("[data-autherr]");
@@ -1395,19 +1435,39 @@ document.getElementById("auth-google").onclick=async()=>{
     const u=await whalesApi.signInWithGoogle();
     h.textContent="Linking your whales account…"; s.textContent="Checking what's already set up for "+u.email+".";
     const state=await whalesApi.onboardingState();
+    const first=u.name.split(" ")[0];
+    if(authMode==="signin"){
+      const ok=await whalesApi.accepted();
+      window.__setAcct({name:u.name,mail:u.email,state,newAccount:u.newUser,accepted:ok!==false});
+      if(ok===false){
+        // Signed in, but this account never accepted: the invitation first, then the terms box.
+        h.textContent="You haven't accepted yet"; s.textContent=u.email+" is signed in, but hasn't accepted the invitation. Taking you to it.";
+        setTimeout(()=>{auth.close(); location.hash="why";},2600); return;
+      }
+      h.textContent="Welcome back, "+first+"."; s.textContent="Taking you to your welcome page.";
+      setTimeout(proceed,1200); return;
+    }
     const acc=await whalesApi.acceptExperiment();
     const fresh=acc?acc.new_account:u.newUser;
-    h.textContent="Linked. Welcome, "+u.name.split(" ")[0]+"."; s.textContent=fresh?"Your whales account is ready.":"We found your existing whales account.";
-    window.__setAcct({name:u.name,mail:u.email,state,newAccount:fresh});
-    setTimeout(()=>{auth.close();join();},LINKED_HOLD);
+    h.textContent="Linked. Welcome, "+first+"."; s.textContent=fresh?"Your whales account is ready.":"We found your existing whales account.";
+    window.__setAcct({name:u.name,mail:u.email,state,newAccount:fresh,accepted:true});
+    setTimeout(proceed,LINKED_HOLD);
   }catch(e){
     pane("start"); err.textContent=e instanceof TypeError?"Can't reach whales at "+window.WHALES_CONFIG.apiBase+". Is the backend running?":e.message; err.hidden=false;
   }
 };
 // Signed in on an earlier visit: restore the account from the saved token.
 if(!window.WHALES_CONFIG.preview && whalesApi.hasToken()){
-  whalesApi.me().then(async m=>{window.__setAcct({name:m.name||m.email,mail:m.email,state:await whalesApi.onboardingState()});})
-    .catch(e=>{if(e.status===401)whalesApi.signOut();});
+  const done=()=>document.documentElement.classList.remove("returning");
+  whalesApi.me().then(async m=>{const [state,ok]=await Promise.all([whalesApi.onboardingState(),whalesApi.accepted().catch(()=>null)]);
+    window.__setAcct({name:m.name||m.email,mail:m.email,state,accepted:ok!==false});
+    const w=window.__wanted; window.__wanted=null; const at=location.hash.slice(1);
+    if(ok===false){ if(w) location.replace("#accept"); }
+    else if(w && at==="accept") location.replace("#"+w);
+    // Accepted before: the envelope is behind them, so open on their welcome page.
+    else if(!at || at==="envelope") location.replace("#welcome");
+    done();})
+    .catch(e=>{if(e.status===401)whalesApi.signOut(); done();});
 }
 document.getElementById("auth-close").onclick=()=>auth.close();
 auth.addEventListener("click",e=>{if(e.target===auth)auth.close();});
@@ -1422,7 +1482,8 @@ auth.querySelectorAll(".accts button").forEach(b=>b.onclick=()=>{
     auth.querySelector("[data-linkh]").textContent="Linked. Welcome, "+name.split(" ")[0]+".";
     auth.querySelector("[data-links]").textContent=b.dataset.st==="new"?"Your whales account is ready.":"We found your existing whales account.";
     window.__setAcct({name,mail,st:b.dataset.st,newAccount:b.dataset.st==="new"});
-    setTimeout(()=>{auth.close();join();},LINKED_HOLD);
+    if(authMode==="signin"){auth.querySelector("[data-linkh]").textContent="Welcome back, "+name.split(" ")[0]+".";auth.querySelector("[data-links]").textContent="Taking you to your welcome page.";setTimeout(proceed,1200);return;}
+    setTimeout(proceed,LINKED_HOLD);
   },900);
 });
 }
