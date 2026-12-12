@@ -111,6 +111,8 @@ a{color:inherit}
 .warn .link{color:var(--amber)}
 .check{display:flex;align-items:center;gap:12px}
 .check input{width:20px;height:20px;accent-color:var(--cobalt)}
+.toast{position:absolute;left:50%;bottom:32px;transform:translateX(-50%);background:var(--ink);color:var(--paper-2);font-size:13px;padding:8px 16px;border-radius:999px;animation:toast 1.8s ease both;pointer-events:none}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,8px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 .inline-more{font-size:13px;color:var(--sub);border-left:2px solid var(--paper-3);padding:4px 0 4px 12px;display:flex;flex-direction:column;gap:4px}
 .never{color:var(--coral);font-weight:700;margin-right:4px}
 
@@ -175,7 +177,7 @@ ol.howto{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;f
     <span class="sep"></span>
     <button data-demo="reset">Reset all screens</button>
     <span class="sep"></span>
-    <button data-demo="play">▶ Play the main path (screen 2)</button>
+    <button data-demo="play">▶ Play the whole main path, invite to 12/14 (screen 2)</button>
   </div>
 </div>
 <div id="window"></div>
@@ -316,7 +318,7 @@ function startPoll(i, s, outcome) {
     setTimeout(()=>{ const row = win.children[i].querySelector('.mk.draw')?.closest('.row'); row && row.classList.add('fold'); setTimeout(()=>{ s.folded = true; render(i); }, 1000); }, 800);
   }, 1500);
 }
-const helpBlock = (cursor) => `<div class="inline-more"><span>Run <b>claude mcp list</b>: whales should be listed. Still missing? Restart ${cursor?'Cursor':'Claude Code'}, then try again.</span><span>Full instructions: <a href="#">whales.gojuly.ai/mcp ↗</a></span></div>`;
+const helpBlock = (cursor) => `<div class="inline-more"><span>Run <b>claude mcp list</b>: whales should be listed. Still missing? Restart ${cursor?'Cursor':'Claude Code'}, then try again.</span><span>Full instructions: <a href="#" data-act="ext" data-k="whales.gojuly.ai/mcp">whales.gojuly.ai/mcp ↗</a></span></div>`;
 S.connect = (s) => {
   const status = s.err ? 'whales was denied' : s.drawing ? 'Connected' : s.timedOut ? "We can't see this yet." : s.polling ? 'Waiting for your approval…<span class="poll"><i></i></span>' : s.copied ? 'Waiting for your approval…' : 'To do';
   const mk = s.err ? 'err' : s.drawing ? 'done' : s.timedOut ? 'unk' : 'todo';
@@ -339,7 +341,7 @@ S.cursor = (s) => {
   return topBar(2) + `<div class="body"><h2 class="display">Connect whales to Cursor.</h2>
 <p class="lede">In Cursor: Settings → MCP → Add server, then paste:</p>
 <div class="cmd"><span>${MCP_URL}</span><button data-act="copy">${s.copied?'Copied':'Copy'}</button></div>
-${s.err?`<div class="warn"><b>You pressed Deny, or Cursor couldn't add the server.</b><span class="small">Nothing was shared. Add it again and press Allow.</span><div class="acts"><button class="btn" data-act="retryerr">Try again</button></div></div>`:`<div class="opt"><div class="acts"><button class="btn" data-act="connectcursor" ${s.drawing?'disabled':''}>${s.drawing?'Connected':s.polling?'Checking…':'Connect Cursor'}</button></div>${s.help?helpBlock(true):''}</div>`}
+${s.err?`<div class="warn"><b>You pressed Deny, or Cursor couldn't add the server.</b><span class="small">Nothing was shared. Add it again and press Allow.</span><div class="acts"><button class="btn" data-act="retryerr">Try again</button></div></div>${s.help?helpBlock(true):''}`:`<div class="opt"><div class="acts"><button class="btn" data-act="connectcursor" ${s.drawing?'disabled':''}>${s.drawing?'Connected':s.polling?'Checking…':'Connect Cursor'}</button></div>${s.help?helpBlock(true):''}</div>`}
 ${card(a, s)}<div class="footer"><button class="link" data-act="more" data-k="pay">Pay &amp; credit</button><button class="link" data-act="more" data-k="cap">What we capture</button><button class="link" data-act="toclaude">Using Claude Code</button><button class="link" data-act="help">Won't connect?</button></div>${moreLine(s)}</div>`;
 };
 S.unknown = (s) => { s.unknown = s.unknown ?? true; return S.first({...s, acct: s.acct || 'new', unknown: s.unknown}); };
@@ -347,7 +349,7 @@ S.waiting = (s) => {
   const a = {...ACCOUNTS.new, mcp:true};
   return topBar(2) + `<div class="body"><h2 class="display">Nothing more tonight. Next: 12/14.</h2>
 <div class="or"><button class="link ink" data-act="close">Close for now</button><span class="small">${emailLine(a,s)}</span></div>
-${card(a, s)}<p class="tiny">Also on Slack? <a href="#">Join for updates ↗</a></p>${FOOT}${moreLine(s)}</div>`;
+${card(a, s)}<p class="tiny">Also on Slack? <a href="#" data-act="ext" data-k="Slack">Join for updates ↗</a></p>${FOOT}${moreLine(s)}</div>`;
 };
 S.opens = (s) => `<div class="outside"><div class="sheet"><div class="hdr"><b>Setup is open: finish before 12/14</b><span class="tiny">Email · from july ai · to maya@example.com</span></div>
 <div class="mb"><p class="lede">Upload is open for july ai's design experiment. This link opens your invite page at the first step you have left.</p>
@@ -367,7 +369,7 @@ ${card(a, {...s, uploadOpen:true})}</div>`;
 };
 S.ready = (s) => topBar(3) + `<div class="body"><h2 class="display">You're set for 12/14.</h2>
 <div class="card"><div class="folded">${mark('done')}<span>Claude Code ✓ · Work uploaded ✓ · Sessions captured ✓ <span class="tag">count unverified</span></span></div></div>
-<p class="tiny">Agreed on [date] · terms [version] · <a href="#">Read the experiment terms</a></p></div>`;
+<p class="tiny">Agreed on [date] · terms [version] · <a href="#" data-act="ext" data-k="the experiment terms">Read the experiment terms</a></p></div>`;
 S.expired = (s) => topBar(0) + `<div class="body"><p class="ask">Opened after 12/20</p><h2 class="display">This invite has closed.</h2>
 <p class="lede">The experiment ran 12/14–12/20. ${s.asked?"Thanks. We'll email you about the next one.":''}</p>
 ${s.asked?'':'<div class="acts"><button class="link ink" data-act="asknext">Tell me about the next one</button></div>'}</div>`;
@@ -379,9 +381,20 @@ S.phone = (s) => `<div class="outside" style="background:var(--paper-3)"><div cl
 <div class="grp">Opens before 12/14</div><div class="row na">${mark('na')}<span class="nm">Work uploaded</span><span class="st">Later</span></div></div>
 ${s.sent?`<p class="small">Sent to maya@example.com ✓ Open it on your laptop.</p>`:`<div class="acts"><button class="btn" data-act="send">Send to my laptop</button></div>`}
 <div class="footer"><button class="link" data-act="copylink">${s.linkCopied?'Link copied ✓':'Copy link'}</button></div></div></div></div>`;
+S.land3 = (s) => { const a = {...ACCOUNTS.new, mcp:true, sessions:false, upload:false};
+  return topBar(2) + `<div class="body"><h2 class="display">One thing left: your work.</h2>
+<div class="opt"><div class="acts"><button class="btn" data-go="upload">Upload work</button><button class="btn2" data-act="close">Close for now</button></div><p class="why">Open until 12/14.</p></div>
+${card(a, {...s, uploadOpen:true})}</div>`; };
+S.dayone = (s) => topBar(3) + `<div class="body"><h2 class="display">It's 12/14. You're in.</h2>
+<div class="card"><div class="card-h"><b>Your whales setup so far</b></div><div class="folded">${mark('done')}<span>Claude Code ✓ · Work uploaded ✓</span></div>
+<div class="grp">Now open</div><div class="row">${mark('done', !s.seen)}<span class="nm">Sessions captured</span><span class="st">Counting · 3 today</span></div></div>
+<p class="small">Use Claude Code as usual. whales learns from each session through 12/20.</p></div>`;
+S.laptop = (s) => `<div class="outside"><div class="sheet"><div class="hdr"><b>Continue your july ai setup</b><span class="tiny">Email · from july ai · to maya@example.com · opened on a laptop</span></div>
+<div class="mb"><p class="lede">You started on your phone. This link opens set up where you left off.</p>
+<button class="btn" style="align-self:flex-start" data-go="first">Continue setup</button></div></div></div>`;
 S.ops = (s) => {
   const k = s.opsAcct || 'new';
-  const inner = S.first({acct:k, unknown:!!s.opsUnk});
+  const inner = S.first({acct:k, unknown:!!s.opsUnk, more:s.more, editEmail:s.editEmail, closed:s.closed});
   return `<div class="top"><span class="wordmark">july ai</span><span class="tag">Ops preview only · never shown to invitees</span></div>
 <div class="body split"><div class="col"><p class="ask">Render the set up page as</p>
 <div class="seg">${Object.entries({new:'New',linked:'Returning, linked',wrong:'Returning, wrong Gmail',cursor:'Cursor only'}).map(([kk,l])=>`<button data-act="ops" data-k="${kk}" class="${kk===k?'on':''}">${l}</button>`).join('')}</div>
@@ -415,19 +428,27 @@ const FRAMES = [
   ['upload-done','upload','Files listed after upload','Right after Upload succeeds · remove or replace each file · after'],
   ['cursor-error','cursorerr','Cursor: denied, or the server failed to add','Same sitting, after Deny in Cursor · one next action · fallback'],
   ['phone','phone','Opened on a phone','Any time the link opens on a phone · send it to a laptop · fallback'],
+  ['phone-sent','phone','Sent to your laptop','Right after tapping Send to my laptop · confirmation · fallback'],
+  ['laptop-side','laptop','Phone-to-laptop email, opened on the laptop','Later that evening, on a laptop · resumes at Set up · fallback'],
+  ['land-step3','land3','One thing left: your work','From the Finish setup email · MCP done, upload is the first undone row · after'],
+  ['opening-day','dayone','12/14: rows unlock','12/14 morning · sessions start counting · after'],
   ['ops-preview','ops','Ops preview only','Ops checks each seeded state before setup opens'],
 ];
 const LABEL = (i) => i < 16 ? String(i+1) : i < FRAMES.length-1 ? `+${i-15}` : 'Ops';
 const state = FRAMES.map(f => ({}));
-state[17].back = true;
-state[20].files = ['case-study.pdf','figma.com/file/… (link)','onboarding-v3.png']; state[20].uploaded = true;
+const seed = () => { const at = (id) => state[FRAMES.findIndex(f=>f[0]===id)];
+  at('back-after-not-now').back = true;
+  Object.assign(at('upload-done'), {files:['case-study.pdf','figma.com/file/… (link)','onboarding-v3.png'], uploaded:true});
+  at('phone-sent').sent = true; };
+seed();
 const view = FRAMES.map(f => f[1]);
 const win = document.getElementById('window');
 win.innerHTML = FRAMES.map((f,i)=>`<section class="fr" id="f-${f[0]}" data-i="${i}"><p class="cap"><b>${LABEL(i)} · ${f[2]}</b> — ${f[3]}</p><div class="scr"></div></section>`).join('');
 const shown = [];
 function render(i) {
   const scr = win.children[i].querySelector('.scr');
-  scr.innerHTML = S[view[i]](state[i]);
+  scr.innerHTML = S[view[i]](state[i]) + (state[i].toast ? `<div class="toast">${state[i].toast}</div>` : '');
+  if (state[i].toast) { const s = state[i]; clearTimeout(s._tt); s._tt = setTimeout(()=>{ s.toast = null; }, 1800); }
   if (shown[i] !== undefined && shown[i] !== view[i]) { scr.classList.remove('enter'); void scr.offsetWidth; scr.classList.add('enter'); }
   shown[i] = view[i];
 }
@@ -458,10 +479,10 @@ win.addEventListener('click', (e) => {
     case 'close': s.closed = true; if (view[i] !== 'first') { s.acct = view[i]==='returning' ? 'linked' : (s.acct||'new'); view[i]='first'; } break;
     case 'reopen': s.closed = false; break;
     case 'comeback': s.back = true; view[i] = 'invite'; break;
-    case 'tool': s.acct = (s.acct==='cursor') ? 'new' : 'cursor'; break;
+    case 'tool': if (view[i]==='ops') { s.opsAcct = (s.opsAcct==='cursor') ? 'new' : 'cursor'; } else { s.acct = (s.acct==='cursor') ? 'new' : 'cursor'; } break;
     case 'toclaude': view[i] = 'first'; s.acct = 'new'; break;
     case 'keepsep': s.acct = 'new'; break;
-    case 'copy': s.copied = true; if (view[i]==='connect' && !s.polling && !s.drawing && !s.timedOut) startPoll(i, s, 'ok'); break;
+    case 'copy': s.toast = s.copied ? 'Copied again' : 'Copied to clipboard'; s.copied = true; if (view[i]==='connect' && !s.polling && !s.drawing && !s.timedOut) startPoll(i, s, 'ok'); break;
     case 'retry': s.timedOut = false; startPoll(i, s, 'ok'); break;
     case 'connectcursor': startPoll(i, s, 'ok'); break;
     case 'help': s.help = !s.help; break;
@@ -477,7 +498,8 @@ win.addEventListener('click', (e) => {
     case 'send': s.sent = true; break;
     case 'copylink': s.linkCopied = true; break;
     case 'asknext': s.asked = true; break;
-    case 'ops': s.opsAcct = k; break;
+    case 'ops': if ((s.opsAcct||'new') === k) s.toast = 'Already showing this state'; s.opsAcct = k; s.more = null; break;
+    case 'ext': s.toast = `Opens ${k} in a new tab`; break;
     case 'opsunk': s.opsUnk = b.checked; break;
   }
   render(i);
@@ -501,17 +523,26 @@ document.getElementById('demo').addEventListener('click', (e) => {
     win.children[i].scrollIntoView({behavior:'smooth', inline:'start', block:'nearest'});
     [...win.children].forEach((f,j)=>f.classList.toggle('hl', j===i));
     const steps = [
-      () => { s.picker = true; view[i] = 'signin'; },
-      () => { s.picker = false; s.acct = 'linked'; view[i] = 'chip'; },
-      () => { s.agree = true; },
-      () => { view[i] = 'first'; },
-      () => { view[i] = 'connect'; },
-      () => { s.copied = true; startPoll(i, s, 'ok'); },
+      [1200, () => { s.picker = true; view[i] = 'signin'; }],
+      [1400, () => { s.picker = false; s.acct = 'new'; view[i] = 'chip'; }],
+      [1000, () => { s.agree = true; }],
+      [1200, () => { view[i] = 'first'; }],
+      [1600, () => { view[i] = 'connect'; }],
+      [1200, () => { s.copied = true; startPoll(i, s, 'ok'); }],
+      [4200, () => { view[i] = 'waiting'; }],
+      [1600, () => { view[i] = 'opens'; }],
+      [1400, () => { view[i] = 'upload'; }],
+      [1000, () => { s.files = ['case-study.pdf']; }],
+      [900,  () => { s.files = ['case-study.pdf','figma.com/file/… (link)']; }],
+      [1000, () => { s.uploaded = true; }],
+      [1600, () => { view[i] = 'ready'; }],
+      [1600, () => { view[i] = 'dayone'; }],
     ];
-    steps.forEach((f, k) => setTimeout(() => { f(); render(i); }, 1200 * (k + 1)));
+    let at = 0;
+    steps.forEach(([d, f]) => { at += d; setTimeout(() => { f(); render(i); }, at); });
     return;
   }
-  if (d==='reset') { FRAMES.forEach((f,i)=>{ state[i]={}; view[i]=f[1]; }); state[17].back = true; state[20].files = ['case-study.pdf','figma.com/file/… (link)','onboarding-v3.png']; state[20].uploaded = true; FRAMES.forEach((_,i)=>render(i)); document.querySelectorAll('#demo button').forEach(x=>x.classList.toggle('on', x.dataset.demo==='new')); return; }
+  if (d==='reset') { FRAMES.forEach((f,i)=>{ state[i]={}; view[i]=f[1]; }); seed(); FRAMES.forEach((_,i)=>render(i)); document.querySelectorAll('#demo button').forEach(x=>x.classList.toggle('on', x.dataset.demo==='new')); return; }
   const s = state[KEY]; view[KEY] = 'first'; s.closed = false;
   if (d==='unknown') { s.unknown = !s.unknown; b.classList.toggle('on', s.unknown); }
   else { s.acct = d; document.querySelectorAll('#demo [data-demo]').forEach(x=>{ if(!['unknown','reset'].includes(x.dataset.demo)) x.classList.toggle('on', x===b); }); }
