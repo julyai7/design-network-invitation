@@ -992,6 +992,8 @@ function showPage(){
   if(["layer","setup","in"].includes(h) && !isTeam()){ location.replace("#welcome"); return; }
   document.querySelectorAll("section.page").forEach(s=>s.hidden=s.id!=="p-"+h);
   document.querySelector(".top .wordmark").style.visibility=h==="envelope"?"hidden":"visible";
+  // Home is Welcome once they've accepted; the envelope is for everyone else.
+  document.querySelector(".top .wordmark").setAttribute("href", window.__acct && window.__acct.accepted!==false ? "#welcome" : "#");
   document.getElementById("signin").hidden=h!=="envelope" || !!window.__acct;
   const back=document.getElementById("back");
   back.hidden=h==="envelope";
@@ -1171,6 +1173,7 @@ window.__setAcct=a=>{
   document.getElementById("wel-title").textContent=first?"Welcome, "+first:"Welcome";
   document.getElementById("team-next").hidden=!isTeam();
   document.getElementById("signin").hidden=true;
+  document.querySelector(".top .wordmark").setAttribute("href", a.accepted!==false ? "#welcome" : "#");
   document.querySelectorAll("[data-acct]").forEach(p=>{
     p.textContent="";
     const av=document.createElement("span");av.className="av";av.textContent=a.name[0];
@@ -1408,7 +1411,7 @@ if(btn){btn.addEventListener("click",e=>{
   // Already signed in: go straight on. Otherwise sign in first, without leaving the invitation.
   if(window.__acct){
     if(window.__acct.state&&!window.WHALES_CONFIG.preview) whalesApi.acceptExperiment().then(acc=>{if(acc){window.__acct.newAccount=acc.new_account;render();}});
-    window.__acct.accepted=true; join();return;
+    window.__acct.accepted=true; document.querySelector(".top .wordmark").setAttribute("href","#welcome"); join();return;
   }
   openAuth("accept");
 });}
