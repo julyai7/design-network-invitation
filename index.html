@@ -24,10 +24,12 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;mi
 .back{position:fixed;z-index:20;left:max(16px,calc(env(safe-area-inset-left,0px) + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 18px);box-shadow:3px 3px 0 var(--ink);display:inline-flex;align-items:center;gap:6px;font:700 22px/1 var(--hand);color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:var(--sketch);padding:6px 12px 7px;background:var(--paper-2)}
 .back:hover{color:var(--cobalt)}
 .back:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
-.signin{margin-left:auto;border:0;background:none;padding:8px 2px;font:500 14px/1.2 var(--body);color:var(--sub);cursor:pointer}
+/* A paper chip, so it stays readable where the collage runs under it (the right-hand strips at ~1100-1300px widths). */
+.signin{margin-left:auto;border:1px solid rgba(22,23,31,.14);border-radius:999px;background:var(--paper-2);padding:8px 14px;font:500 14px/1.2 var(--body);color:var(--sub);cursor:pointer;white-space:nowrap;box-shadow:0 1px 0 rgba(22,23,31,.06)}
+.signin:hover,.signin:focus-visible{border-color:rgba(22,23,31,.32)}
 .signin b{font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2px;text-underline-offset:4px}
 .signin:hover b,.signin:focus-visible b{color:var(--cobalt)}
-@media (max-width:560px){.signin{font-size:13px}}
+@media (max-width:560px){.signin{font-size:13px;padding:7px 12px}}
 html.returning #p-envelope{visibility:hidden}
 .steps{display:flex;gap:8px;align-items:center;font:600 18px/1 var(--hand);color:var(--sub)}
 .steps svg{display:block}
@@ -992,6 +994,8 @@ function showPage(){
   if(["layer","setup","in"].includes(h) && !isTeam()){ location.replace("#welcome"); return; }
   document.querySelectorAll("section.page").forEach(s=>s.hidden=s.id!=="p-"+h);
   document.querySelector(".top .wordmark").style.visibility=h==="envelope"?"hidden":"visible";
+  // On the envelope it takes no room either, so the sign-in chip fits on narrow phones.
+  document.querySelector(".top .wordmark").style.display=h==="envelope"?"none":"";
   // Home is Welcome once they've accepted; the envelope is for everyone else.
   document.querySelector(".top .wordmark").setAttribute("href", window.__acct && window.__acct.accepted!==false ? "#welcome" : "#");
   document.getElementById("signin").hidden=h!=="envelope" || !!window.__acct;
