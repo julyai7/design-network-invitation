@@ -36,6 +36,13 @@ a{color:inherit}
 .fr .cap{margin:0;font-size:13px;color:var(--sub);max-width:1440px}
 .fr .cap b{color:var(--ink)}
 .fr.hl .scr{outline:3px solid var(--cobalt);outline-offset:4px}
+.scr.enter>*{animation:enter .32s cubic-bezier(.2,.7,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.poll{display:inline-block;width:120px;height:4px;border-radius:999px;background:var(--paper-3);overflow:hidden;vertical-align:middle;margin-left:8px}
+.poll i{display:block;height:100%;width:100%;background:var(--cobalt);transform-origin:left;animation:drain 1.5s linear both}
+@keyframes drain{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.btn{transition:transform .15s,box-shadow .15s}.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.modal{animation:pop .2s ease-out both}@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .scr{width:1440px;height:900px;background:var(--paper);border:2px solid var(--ink);border-radius:12px;overflow:hidden;position:relative;display:flex;flex-direction:column}
 
 /* product chrome: wordmark + one segmented progress strip */
@@ -153,6 +160,8 @@ ol.howto{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;f
     <button data-demo="unknown">Force unknown</button>
     <span class="sep"></span>
     <button data-demo="reset">Reset all screens</button>
+    <span class="sep"></span>
+    <button data-demo="play">▶ Play the main path (screen 2)</button>
   </div>
 </div>
 <div id="window"></div>
@@ -273,7 +282,7 @@ S.first = (s) => {
     opts = `<div class="opt"><div class="acts"><button class="btn" data-go="linkhelp">Link to work@…</button><button class="link" data-act="keepsep">Keep it separate</button></div><p class="why">Linking keeps your work@… sessions in one place.</p></div>`;
   } else if (left) {
     head = `Yes, one thing. The rest by <span class="fig">12/14</span>.`;
-    opts = `<div class="opt"><div class="acts"><button class="btn" data-go="${cursor?'cursor':'connect'}">${cursor?'Connect Cursor':'Connect MCP now'}</button><button class="link" data-act="tool">${cursor?'I use Claude Code too':'I use Cursor'}</button></div>
+    opts = `<div class="opt"><div class="acts"><button class="btn" data-go="${cursor?'cursor':'connect'}">${cursor?'Connect Cursor':'Connect MCP now'}</button><button class="link" data-act="tool">${cursor?'Using Claude Code? We\'ll switch the rows':'Using Cursor? We\'ll switch the rows'}</button></div>
 <p class="why">Works tonight. It doesn't wait for 12/14.</p><button class="link sm" style="align-self:flex-start" data-go="${cursor?'cursor':'connect'}" data-help="1">Won't connect?</button></div>
 <div class="or"><button class="link ink" data-act="close">Close for now</button><span class="small">${emailLine(a,s)}</span></div>`;
   } else {
@@ -289,18 +298,18 @@ function startPoll(i, s, outcome) {
   setTimeout(() => {
     if (outcome === 'never') { s.polling = false; s.timedOut = true; s.help = true; render(i); return; }
     s.polling = false; s.drawing = true; render(i);
-    setTimeout(()=>{ const row = win.children[i].querySelector('.mk.draw')?.closest('.row'); row && row.classList.add('fold'); }, 800);
+    setTimeout(()=>{ const row = win.children[i].querySelector('.mk.draw')?.closest('.row'); row && row.classList.add('fold'); setTimeout(()=>{ s.folded = true; render(i); }, 1000); }, 800);
   }, 1500);
 }
 const helpBlock = (cursor) => `<div class="inline-more"><span>Run <b>claude mcp list</b>: whales should be listed. Still missing? Restart ${cursor?'Cursor':'Claude Code'}, then try again.</span><span>Full instructions: <a href="#">whales.gojuly.ai/mcp ↗</a></span></div>`;
 S.connect = (s) => {
-  const status = s.drawing ? 'Connected' : s.timedOut ? "We can't see this yet." : s.polling || s.copied ? 'Waiting for your approval…' : 'To do';
+  const status = s.drawing ? 'Connected' : s.timedOut ? "We can't see this yet." : s.polling ? 'Waiting for your approval…<span class="poll"><i></i></span>' : s.copied ? 'Waiting for your approval…' : 'To do';
   const mk = s.drawing ? 'done' : s.timedOut ? 'unk' : 'todo';
   return topBar(2) + `<div class="body"><p class="ask">Connect Claude Code to whales</p><h2 class="display">Copy, paste, approve.</h2>
 <ol class="howto"><li>Paste this in Terminal.</li><li>In Claude Code, type <b>/mcp</b> and approve whales in the browser.</li></ol>
 <div class="cmd"><span>claude mcp add --transport http whales ${MCP_URL}</span><button data-act="copy">${s.copied?'Copied':'Copy'}</button></div>
 <div class="opt"><button class="link sm" style="align-self:flex-start" data-act="help">Won't connect?</button>${s.help?helpBlock(false):''}</div>
-<div class="card"><div class="row" style="border-top:0">${mark(mk, s.drawing)}<span class="nm">Claude Code</span><span class="st">${status}</span>${s.timedOut?'<button class="link sm" data-act="retry">Refresh</button>':''}</div>
+<div class="card">${s.folded?`<div class="folded">${mark('done')}<span>Claude Code ✓ · connected</span></div>`:''}<div class="row" style="border-top:0;${s.folded?'display:none':''}">${mark(mk, s.drawing)}<span class="nm">Claude Code</span><span class="st">${status}</span>${s.timedOut?'<button class="link sm" data-act="retry">Refresh</button>':''}</div>
 <div class="row">${mark(s.drawing?'todo':'na')}<span class="nm">Sessions captured</span><span class="st">${s.drawing?'Counting from your next session':'Starts once connected'}</span></div></div>
 ${s.drawing?`<div class="acts"><button class="link ink" data-go="waiting">Done for tonight</button></div>`:''}</div>`;
 };
@@ -383,7 +392,13 @@ state[17].back = true;
 const view = FRAMES.map(f => f[1]);
 const win = document.getElementById('window');
 win.innerHTML = FRAMES.map((f,i)=>`<section class="fr" id="f-${f[0]}" data-i="${i}"><p class="cap"><b>${LABEL(i)} · ${f[2]}</b> — ${f[3]}</p><div class="scr"></div></section>`).join('');
-function render(i) { win.children[i].querySelector('.scr').innerHTML = S[view[i]](state[i]); }
+const shown = [];
+function render(i) {
+  const scr = win.children[i].querySelector('.scr');
+  scr.innerHTML = S[view[i]](state[i]);
+  if (shown[i] !== undefined && shown[i] !== view[i]) { scr.classList.remove('enter'); void scr.offsetWidth; scr.classList.add('enter'); }
+  shown[i] = view[i];
+}
 FRAMES.forEach((_,i)=>render(i));
 document.getElementById('rail').innerHTML = FRAMES.map((f,i)=>`<button data-jump="${i}"><b>${LABEL(i)}</b>${f[2].replace('KEY SCREEN · ','')}</button>`).join('');
 
@@ -443,6 +458,21 @@ const KEY = 7;
 document.getElementById('demo').addEventListener('click', (e) => {
   const b = e.target.closest('[data-demo]'); if (!b) return;
   const d = b.dataset.demo;
+  if (d==='play') {
+    const i = 1, s = state[i] = {}; view[i] = 'invite'; render(i);
+    win.children[i].scrollIntoView({behavior:'smooth', inline:'start', block:'nearest'});
+    [...win.children].forEach((f,j)=>f.classList.toggle('hl', j===i));
+    const steps = [
+      () => { s.picker = true; view[i] = 'signin'; },
+      () => { s.picker = false; s.acct = 'linked'; view[i] = 'chip'; },
+      () => { s.agree = true; },
+      () => { view[i] = 'first'; },
+      () => { view[i] = 'connect'; },
+      () => { s.copied = true; startPoll(i, s, 'ok'); },
+    ];
+    steps.forEach((f, k) => setTimeout(() => { f(); render(i); }, 1200 * (k + 1)));
+    return;
+  }
   if (d==='reset') { FRAMES.forEach((f,i)=>{ state[i]={}; view[i]=f[1]; }); state[17].back = true; FRAMES.forEach((_,i)=>render(i)); document.querySelectorAll('#demo button').forEach(x=>x.classList.toggle('on', x.dataset.demo==='new')); return; }
   const s = state[KEY]; view[KEY] = 'first'; s.closed = false;
   if (d==='unknown') { s.unknown = !s.unknown; b.classList.toggle('on', s.unknown); }
