@@ -67,6 +67,9 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 .slack-t span{color:var(--sub);font-size:15px;line-height:1.4}
 .slack-go{flex:none;font:700 16px/1 var(--body);color:var(--paper-2);background:var(--cobalt);border:2px solid var(--ink);border-radius:999px;padding:12px 18px}
 .terms{margin:0}.terms a{color:var(--cobalt)}
+.team{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 18px;border:2px dashed var(--ink);border-radius:12px}
+.team p{margin:0;flex:1 1 260px;font-size:14px;color:var(--sub)}
+.team-tag{font:700 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--coral);flex-basis:100%}
 .wstat{border:2px solid var(--ink);border-radius:12px;background:var(--paper-2);padding:16px 20px;display:flex;flex-direction:column;gap:8px}
 .wstat-h{margin:0;font:700 16px/1.2 var(--body);color:var(--ink)}
 .wstat-h .hand{font:700 22px/1 var(--hand);color:var(--coral);margin-left:4px}
@@ -790,6 +793,11 @@ html.vt-sheet{view-transition-name:sheet}
     <span class="slack-t"><b>Join the experiment Slack</b><span>Updates and next steps for the experiment are posted here.</span></span>
     <span class="slack-go">Join<span aria-hidden="true"> ↗</span></span>
   </a>
+  <div class="team" id="team-next" hidden>
+    <span class="team-tag">team preview</span>
+    <p>Setup is open for July AI accounts only. Designers stop at this page until it opens for everyone.</p>
+    <a class="btn primary" href="#layer">Continue to setup<span class="arr" aria-hidden="true">&#8594;</span></a>
+  </div>
   <p class="small terms">Want to look over what you agreed to? <a href="https://app.notion.com/p/July-AI-Design-Intelligence-Network-Terms-432c6fc4dec28157a0d0d4ff33ef5408" target="_blank" rel="noopener">Read the experiment terms ↗</a></p>
 </section>
 
@@ -960,14 +968,20 @@ html.vt-sheet{view-transition-name:sheet}
 <script>
 const ORDER=["why","how","accept","welcome","layer","setup","in"];
 const LABELS=["Why this","How it works","Your data","Welcome","Get set up","Your sessions","Begin"];
+// The internal team (a @gojuly.ai Google account: the backend's ADMIN_EMAIL_DOMAIN) can walk the
+// setup pages before they open to designers. A display rule only: these pages hold nothing private.
+function isTeam(){ return !!window.__acct && /@gojuly\.ai$/i.test((window.__acct.mail||"").trim()); }
 function showPage(){
   let h=(location.hash||"").slice(1);
   if(h==="invite"||h==="problem"||h==="approach") h="why";
   if(h!=="notnow" && !ORDER.includes(h)) h="envelope";
   // Setup follows the signed-in account: no account yet, back to Accept to sign in.
-  if(["welcome","layer","setup","in"].includes(h) && !window.__acct){ location.replace("#accept"); return; }
-  // Setup isn't open yet ("Set up coming soon"): its pages go back to Welcome.
-  if(["layer","setup","in"].includes(h)){ location.replace("#welcome"); return; }
+  if(["welcome","layer","setup","in"].includes(h) && !window.__acct){
+    // A saved sign-in is still loading: remember where they were, and go back there once it has.
+    if(window.whalesApi && whalesApi.hasToken() && !window.WHALES_CONFIG.preview) window.__wanted=h;
+    location.replace("#accept"); return; }
+  // Setup isn't open to designers yet: its pages go back to Welcome, except for the internal team.
+  if(["layer","setup","in"].includes(h) && !isTeam()){ location.replace("#welcome"); return; }
   document.querySelectorAll("section.page").forEach(s=>s.hidden=s.id!=="p-"+h);
   document.querySelector(".top .wordmark").style.visibility=h==="envelope"?"hidden":"visible";
   const back=document.getElementById("back");
@@ -1146,6 +1160,7 @@ window.__setAcct=a=>{
   watchConnect(); opened.clear(); render(); if(window.__upMail)window.__upMail(a.mail);
   const first=(a.name||"").includes("@")?"":(a.name||"").trim().split(/\s+/)[0];
   document.getElementById("wel-title").textContent=first?"Welcome, "+first:"Welcome";
+  document.getElementById("team-next").hidden=!isTeam();
   document.querySelectorAll("[data-acct]").forEach(p=>{
     p.textContent="";
     const av=document.createElement("span");av.className="av";av.textContent=a.name[0];
@@ -1406,7 +1421,8 @@ document.getElementById("auth-google").onclick=async()=>{
 };
 // Signed in on an earlier visit: restore the account from the saved token.
 if(!window.WHALES_CONFIG.preview && whalesApi.hasToken()){
-  whalesApi.me().then(async m=>{window.__setAcct({name:m.name||m.email,mail:m.email,state:await whalesApi.onboardingState()});})
+  whalesApi.me().then(async m=>{window.__setAcct({name:m.name||m.email,mail:m.email,state:await whalesApi.onboardingState()});
+    const w=window.__wanted; window.__wanted=null; if(w && location.hash==="#accept") location.replace("#"+w);})
     .catch(e=>{if(e.status===401)whalesApi.signOut();});
 }
 document.getElementById("auth-close").onclick=()=>auth.close();
