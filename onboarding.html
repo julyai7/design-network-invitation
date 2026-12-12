@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>july ai · onboarding flow (mock)</title>
+<style>
+:root{
+  --bg:#F4F3F0; --ink:#141826; --sub:#555a66; --faint:#8a8d96; --line:#E2E1DD; --panel:#FAF9F7; --white:#fff;
+  --amber-bg:#FFF4E0; --amber:#B26B00; --coral:#E8826A; --code:#141414;
+  --sans:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  --serif:"Playfair Display",Georgia,serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#E9E8E4;color:var(--ink);font:15px/1.5 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+
+/* ---- storyboard chrome ---- */
+.board-head{position:sticky;left:0;padding:24px 32px 0;width:1800px}
+.board-head h1{font:600 17px/1.3 var(--sans);margin:0 0 4px}
+.board-head p{margin:0 0 16px;font-size:13px;color:var(--sub)}
+.rail{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.rail button{border:1px solid var(--line);background:var(--white);border-radius:999px;padding:4px 12px;font-size:13px}
+.rail button b{font:600 13px var(--serif);margin-right:4px}
+.rail button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.demo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 24px;font-size:13px;color:var(--sub)}
+.demo button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;font-size:13px}
+.demo button.on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.demo .sep{width:1px;height:16px;background:var(--line);margin:0 4px}
+#window{display:flex;gap:48px;padding:0 32px 48px;width:max-content}
+.fr{display:flex;flex-direction:column;gap:8px;flex:none}
+.fr .cap{margin:0;font-size:13px;color:var(--sub);max-width:1440px}
+.fr .cap b{color:var(--ink)}
+.fr.hl .scr{outline:2px solid var(--ink);outline-offset:4px}
+.scr{width:1440px;height:900px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+
+/* ---- product ---- */
+.top{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 48px;border-bottom:1px solid var(--line)}
+.logo{font:600 17px var(--sans);letter-spacing:-.01em}
+.steps{display:flex;gap:24px;font-size:13px;color:var(--faint)}
+.steps span{font-family:var(--serif)}
+.steps .now{color:var(--ink);font-weight:600}
+.steps .did{color:var(--sub)}
+.body{flex:1;display:grid;grid-template-columns:1fr 520px;gap:48px;padding:48px;min-height:0}
+.body.one{grid-template-columns:1fr;max-width:880px}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0}
+h2.title{font:600 44px/1.12 var(--serif);margin:0;letter-spacing:-.01em;max-width:760px}
+.answer{font-size:17px;margin:0;color:var(--ink)}
+.lede{font-size:17px;color:var(--sub);margin:0;max-width:640px}
+.small{font-size:13px;color:var(--sub);margin:0}
+.tiny{font-size:11px;color:var(--faint);margin:0}
+.stamp{display:inline-flex;align-self:flex-start;border:1px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.photo{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#DCD8D0,#C9C4BA)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.pill-btn{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:12px 24px;font-size:15px;font-weight:600}
+.pill-btn:disabled{background:#C9C8C4;cursor:default}
+.text-btn{background:none;border:0;padding:0;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.text-btn.sm{font-size:13px}
+.acts{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+
+/* two options on the key screen */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.opt{display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.opt .photo{height:150px}
+.opt p{margin:0;font-size:13px;color:var(--sub)}
+
+/* status rows */
+.rows{display:flex;flex-direction:column}
+.grp{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:12px 16px 4px}
+.row{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;border-top:1px solid var(--line);overflow:hidden;transition:height .35s ease .5s,opacity .35s ease .5s}
+.row:first-child{border-top:0}
+.row .nm{flex:1;font-size:15px}
+.row .st{font-size:13px;color:var(--sub)}
+.row.na .nm,.row.na .st{color:var(--faint)}
+.row.fold{height:0;opacity:0;border-top-color:transparent}
+.mk{width:20px;height:20px;flex:none}
+.mk.todo circle{fill:none;stroke:var(--ink);stroke-width:2}
+.mk.unk circle{fill:none;stroke:var(--faint);stroke-width:1.5;stroke-dasharray:3 3}
+.mk.done circle{fill:var(--ink);stroke:var(--ink);stroke-width:2}
+.mk.done path{stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mk.na circle{fill:#E6E5E1;stroke:none}
+.mk.draw circle{animation:fill .25s ease .2s both}
+.mk.draw path{stroke-dasharray:14;stroke-dashoffset:14;animation:tick .3s ease .25s forwards}
+@keyframes tick{to{stroke-dashoffset:0}}
+@keyframes fill{from{fill:transparent}to{fill:var(--ink)}}
+.folded{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;font-size:15px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--sub);background:var(--white)}
+
+/* account chip */
+.chip{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;background:var(--white);border:1px solid var(--line);border-radius:999px;padding:4px 16px 4px 4px;font-size:15px}
+.av{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;background:#D9D6CF;display:grid;place-items:center;font-size:13px;font-weight:600;position:relative}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.warn{background:var(--amber-bg);color:var(--amber);border-radius:12px;padding:12px 16px;font-size:15px;display:flex;flex-direction:column;gap:8px}
+.warn .acts{gap:16px}
+.warn .text-btn{color:var(--amber);font-size:13px}
+.check{display:flex;align-items:center;gap:12px;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--ink)}
+.exp{display:flex;flex-direction:column}
+.exp>button{display:flex;align-items:center;justify-content:space-between;background:none;border:0;border-top:1px solid var(--line);height:52px;padding:0 16px;font-size:15px;text-align:left}
+.exp>div{padding:0 16px 16px;font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:8px}
+.never{color:var(--coral);font-weight:600;margin-right:4px}
+
+/* modal: in-page Google picker */
+.veil{position:absolute;inset:52px 0 0;background:rgba(20,24,38,.28);display:grid;place-items:center}
+.modal{width:440px;background:var(--white);border-radius:12px;border:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:8px;box-shadow:0 24px 48px rgba(20,24,38,.16)}
+.modal .hd{display:flex;justify-content:space-between;align-items:center}
+.modal .hd b{font-size:17px}
+.modal .x{background:none;border:0;font-size:17px;padding:4px 8px}
+.acc{display:flex;align-items:center;gap:12px;border:0;border-top:1px solid var(--line);background:none;height:56px;text-align:left;padding:0 4px}
+.acc div{display:flex;flex-direction:column;line-height:1.3}
+.acc small{font-size:13px;color:var(--sub)}
+
+/* command */
+.cmd{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--code);color:#F4F3F0;border-radius:12px;padding:16px;font:13px var(--mono)}
+.cmd button{background:#2A2A2A;color:#fff;border:0;border-radius:999px;padding:4px 12px;font:600 13px var(--sans);flex:none}
+ol.howto{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.help{border-left:2px solid var(--line);padding:4px 0 4px 16px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--sub)}
+.email-edit{display:flex;gap:8px;align-items:center}
+.email-edit input{background:var(--white);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font:15px var(--sans);width:280px}
+
+/* outside-product frames */
+.outside{flex:1;display:grid;place-items:center;padding:48px}
+.slack{width:880px;background:var(--white);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column}
+.slack .hdr{height:52px;display:flex;align-items:center;padding:0 24px;border-bottom:1px solid var(--line);font-weight:600}
+.msg{display:flex;gap:12px;padding:24px}
+.unfurl{border-left:3px solid var(--line);padding:4px 0 4px 12px;display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.mail{width:880px;display:grid;grid-template-columns:320px 1fr;background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mail .photo{border-radius:0;min-height:420px}
+.mail .mb{padding:32px;display:flex;flex-direction:column;gap:16px}
+.mail h3{font:600 17px var(--sans);margin:0}
+.drop{border:1px dashed #B9B7B1;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.files{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.ops{display:flex;flex-direction:column;gap:16px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--white);border-radius:999px;padding:8px 16px;font-size:13px}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mini{width:720px;height:450px;overflow:hidden;border:1px solid var(--line);border-radius:12px;position:relative}
+.mini>.scr{transform:scale(.5);transform-origin:0 0;position:absolute;left:0;top:0;border:0}
+.note{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:13px;color:var(--sub)}
+.ghost{position:absolute;inset:auto 0 0 0;height:38%;opacity:.35}
+</style>
+</head>
+<body>
+<div class="board-head">
+  <h1>Onboarding flow mock: invite → accept → set up</h1>
+  <p>Each screen below is live: buttons move it to the next state. The rail jumps to a moment, and the demo row switches the key screen between account states.</p>
+  <nav class="rail" id="rail"></nav>
+  <div class="demo" id="demo">
+    <span>Key screen as:</span>
+    <button data-demo="new" class="on">New (Claude Code)</button>
+    <button data-demo="linked">Returning, linked</button>
+    <button data-demo="wrong">Returning, wrong Gmail</button>
+    <button data-demo="cursor">Cursor only</button>
+    <span class="sep"></span>
+    <button data-demo="unknown">Force unknown</button>
+    <span class="sep"></span>
+    <button data-demo="reset">Reset all screens</button>
+  </div>
+</div>
+<div id="window"></div>
+
+<script>
+// Sample accounts (preview only). Counts come from /me/setup fields; nothing here is invented.
+const ACCOUNTS = {
+  new:    {name:'Maya Ortiz', email:'maya@example.com', av:'avatar_maya_personal', tool:'claude', mcp:false, upload:false, sessions:false, tag:'new'},
+  linked: {name:'Maya Ortiz', email:'maya@example.com', av:'avatar_maya_personal', tool:'claude', mcp:true,  upload:true,  sessions:true,  tag:'linked'},
+  wrong:  {name:'Maya Ortiz', email:'work@…',          av:'avatar_maya_work',     tool:'claude', mcp:false, upload:false, sessions:false, tag:'not your whales account'},
+  cursor: {name:'Sample designer', email:'designer@example.com', av:'avatar_cursor_designer', tool:'cursor', mcp:false, upload:false, sessions:false, tag:'new'},
+};
+const ph = (name, cls='', style='') => `<div class="photo ${cls}" style="${style}"><img src="asset:${name}" alt="" onerror="this.remove()"></div>`;
+const av = (a) => `<span class="av">${a.name[0]}<img src="asset:${a.av}" alt="" onerror="this.remove()"></span>`;
+const mark = (k, draw) => `<svg class="mk ${k}${draw?' draw':''}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5"/>${k==='done'?'<path d="M6 10.3l2.6 2.6L14 7.6"/>':''}</svg>`;
+const STEPS = ['Invite','Accept','Set up'];
+const topBar = (n) => `<div class="top"><span class="logo">july ai</span><div class="steps">${STEPS.map((s,i)=>`<span class="${i<n?'did':i===n?'now':''}">${i+1} ${s}${i<n?' ✓':''}</span>`).join('')}</div></div>`;
+const TERMS_LINE = `<p class="tiny">Agreed on [date] · terms [version] · <a href="#">Read the experiment terms</a></p>`;
+const FOOTER = (s) => `<div class="panel exp">
+  <button data-act="exp" data-k="pay">Pay &amp; credit <span>${s.exp==='pay'?'▾':'▸'}</span></button>${s.exp==='pay'?'<div><span>Pay and credit: to confirm.</span></div>':''}
+  <button data-act="exp" data-k="cap">What we capture <span>${s.exp==='cap'?'▾':'▸'}</span></button>${s.exp==='cap'?`<div><span>Your Claude Code transcripts, repo names and memory notes. Folder names are scrubbed before upload.</span><span>Who at July can read sessions: to confirm.</span><span><span class="never">✕</span>We never get your files or screens.</span></div>`:''}
+</div>`;
+
+// ---------- screens ----------
+const S = {};
+S.slack = (s) => `<div class="top"><span class="logo">Slack · #design-network</span><span class="tiny">outside the product · the same link also comes by email</span></div>
+<div class="outside"><div class="slack"><div class="hdr"># design-network</div>
+<div class="msg"><span class="av">j</span><div style="flex:1;display:flex;flex-direction:column;gap:4px">
+<div><b>july ai</b> <span class="tiny">7:42 PM</span></div><div>You're invited to july ai's design experiment, 12/14–12/20.</div>
+<div class="unfurl"><b>july ai experiment · 12/14–12/20</b><span class="small">A 7-day design experiment. Opens in your browser.</span>
+<button class="text-btn sm" data-go="invite" style="align-self:flex-start">design-network-invitation-seven.vercel.app</button></div></div></div></div></div>`;
+
+S.invite = (s) => topBar(0) + `<div class="body"><div class="col" style="justify-content:center">
+<p class="eyebrow">Invitation</p><h2 class="title">Join july ai's design experiment.</h2>
+<span class="stamp">12/14 – 12/20, 2026</span>
+<p class="lede">whales is july ai's tool that builds your design layer. It learns how you design, so other designers can ask it.</p>
+<div class="panel" style="padding:16px;display:flex;flex-direction:column;gap:4px"><b>How you work is shared. What you made isn't.</b><span class="small">Other designers can ask how you frame problems and what you tend to choose. <span class="never">✕</span>They never get your files or screens.</span></div>
+<div class="acts"><button class="pill-btn" data-go="signin">Continue to Accept</button><button class="text-btn" data-go="notnow">Not now</button></div>
+</div>${ph('maya_evening_laptop','', 'height:100%')}</div>`;
+
+S.notnow = (s) => topBar(0) + `<div class="body one"><div class="col"><h2 class="title">No problem.</h2><p class="lede">The link stays open until 12/14. Come back any evening.</p><div class="acts"><button class="text-btn" data-go="invite">Back to the invite</button></div></div></div>`;
+
+const acceptBody = (s, inner) => topBar(1) + `<div class="body"><div class="col"><p class="eyebrow">Accept</p><h2 class="title">Accept the invite.</h2>${inner}</div>
+<div class="col">${FOOTER(s)}</div></div>`;
+
+S.signin = (s) => acceptBody(s, `<p class="lede">Sign in to see which account you'll join as. Already use whales? Pick the Gmail it's on.</p>
+<div class="acts"><button class="pill-btn" data-act="picker">Sign in with Google</button></div>`) + (s.picker!==false ? `
+<div class="veil"><div class="modal"><div class="hd"><b>Choose an account</b><button class="x" data-act="closepicker" aria-label="Close">✕</button></div>
+<p class="small">to continue to july ai</p>
+${['linked','wrong','cursor'].map(k=>{const a=ACCOUNTS[k];return `<button class="acc" data-act="pick" data-k="${k}">${av(a)}<div><b>${a.name}</b><small>${a.email}</small></div></button>`}).join('')}
+<button class="acc" data-act="pick" data-k="new"><span class="av">+</span><div>Another account</div></button>
+<p class="tiny">Closing keeps this page.</p></div></div>` : '');
+
+const chip = (a) => `<div class="chip">${av(a)}<b>${a.email}</b><span class="tag">${a.tag}</span><button class="text-btn sm" data-go="signin" data-reset="picker">Switch account</button></div>`;
+const termsBox = (s) => `<label class="check"><input type="checkbox" data-act="agree" ${s.agree?'checked':''}> I've read and agree to the experiment terms. <a href="#" class="small">Read the terms ↗</a></label>`;
+
+S.chip = (s) => { const a = ACCOUNTS[s.acct||'linked']; return acceptBody(s, `${chip(a)}
+<p class="small">${a.tag==='linked'?'This Gmail is on your whales account, so your setup carries over.':'New to whales. We\'ll make your account when you accept.'}</p>
+${termsBox(s)}
+<div class="acts"><button class="pill-btn" data-go="first" ${s.agree?'':'disabled'}>Accept as ${a.email}</button><button class="text-btn" data-go="notnow">Not now</button></div>`); };
+
+S.wrong = (s) => { const a = ACCOUNTS.wrong; const n = s.switches||0; return acceptBody(s, `<div class="chip">${av(ACCOUNTS.new)}<b>maya@example.com</b><span class="tag">signed in</span></div>
+<div class="warn"><span>Your whales account uses work@…</span>
+<div class="acts"><button class="text-btn" data-act="switch">Switch to work@…</button><button class="text-btn" data-act="switch">Another account</button><button class="text-btn" data-go="first">Continue anyway (makes a new account)</button></div>
+${n?`<span class="tiny" style="color:var(--amber)">Switched ${n} time${n>1?'s':''}, still no match.</span>`:''}</div>
+${termsBox(s)}
+<div class="acts"><button class="pill-btn" disabled>Accept</button></div>`); };
+
+S.linkhelp = (s) => acceptBody(s, `<div class="chip">${av(ACCOUNTS.new)}<b>maya@example.com</b><span class="tag">no whales account found</span></div>
+<div class="panel" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+${s.linked?`<b>Done. We'll link maya@example.com to your whales account.</b><span class="small">You'll get an email at maya@example.com when it's linked.</span><div class="acts"><button class="pill-btn" data-go="chip">Continue to Accept</button></div>`
+:`<b>Can't find it? We'll link them for you.</b><span class="small">maya@example.com → your whales account</span>
+<div class="acts"><button class="pill-btn" data-act="dolink">Link my accounts</button><button class="text-btn" data-go="first">Continue anyway (makes a new account)</button></div>`}</div>`);
+
+S.accept = (s) => { s.exp = s.exp ?? 'cap'; s.agree = s.agree ?? true; const a = ACCOUNTS.linked; return acceptBody(s, `${chip(a)}${termsBox(s)}
+<div class="acts"><button class="pill-btn" data-go="first" ${s.agree?'':'disabled'}>Accept as ${a.email}</button><button class="text-btn" data-go="notnow">Not now</button></div>
+<p class="tiny">After Accept this becomes: Agreed on [date] · terms [version]</p>`); };
+
+// the key screen (anchor 3 Set up)
+function rowsFor(a, s) {
+  const unk = s.unknown, tool = a.tool==='cursor' ? 'Cursor' : 'Claude Code';
+  const R = [];
+  const r = (k, nm, st, extra='') => `<div class="row ${k==='na'?'na':''} ${extra}">${mark(k, extra.includes('drawing'))}<span class="nm">${nm}</span><span class="st">${st}</span></div>`;
+  const done = [];
+  if (a.mcp && !unk) done.push(`${tool} ✓`);
+  if (a.upload && !unk) done.push('Work uploaded ✓');
+  if (a.sessions && !unk) done.push('Sessions captured ✓ <span class="tag">count unverified</span>');
+  let html = '';
+  if (done.length) html += `<div class="folded">${mark('done')}<span>${done.join(' · ')}</span></div>`;
+  const doNow = [], later = [];
+  if (unk) {
+    doNow.push(`<div class="row">${mark('unk')}<span class="nm">${tool}</span><span class="st">We can't see this yet. <button class="text-btn sm" data-act="refresh">Refresh</button></span></div>`);
+    doNow.push(`<div class="row">${mark('unk')}<span class="nm">Sessions captured</span><span class="st">We can't see this yet. <button class="text-btn sm" data-act="refresh">Refresh</button></span></div>`);
+  } else {
+    if (!a.mcp) doNow.push(r(s.drawing?'done':'todo', tool, s.drawing?'Connected':'To do', s.drawing?'drawing':''));
+    if (a.tool==='cursor') doNow.push(r('na','Claude Code','Not needed for Cursor'));
+    if (!a.sessions) doNow.push(r('todo','Sessions captured', a.tool==='cursor'?'Starts once Cursor is connected':'Starts once Claude Code is connected'));
+  }
+  if (!a.upload) later.push(r('na','Work uploaded', s.uploadOpen?'Open now':'Opens before 12/14'));
+  if (doNow.length) html += `<div class="grp">Do now</div>` + doNow.join('');
+  if (later.length) html += `<div class="grp">Opens before 12/14</div>` + later.join('');
+  return html;
+}
+function emailLine(a, s) {
+  if (s.editEmail) return `<div class="email-edit"><input value="${a.email}" aria-label="Email for the heads-up"><button class="text-btn sm" data-act="saveemail">Save</button></div>`;
+  return `<p class="small">We'll email ${a.email} when upload opens · <button class="text-btn sm" data-act="editemail">change</button></p>
+<p class="tiny">Also on Slack? <a href="#">Join for updates ↗</a></p>`;
+}
+S.first = (s) => {
+  const a = ACCOUNTS[s.acct||'new'];
+  if (s.closed) return topBar(2) + `<div class="body"><div class="col" style="justify-content:center"><h2 class="title">See you before 12/14.</h2><p class="lede">You can close this tab. We'll email ${a.email} when upload opens.</p><div class="acts"><button class="text-btn" data-act="reopen">Back to set up</button></div></div>${ph('laptop_closed_mug','','height:100%')}</div>`;
+  const left = !a.mcp && !s.unknown;
+  const wrong = s.acct==='wrong';
+  const answer = s.unknown ? "Maybe. Two rows didn't load." : wrong ? 'Yes, one thing: link this to your whales account, or start fresh.' : left ? `Yes, one thing: connect ${a.tool==='cursor'?'Cursor':'MCP'}.` : "No. You're set for 12/14.";
+  const btnLabel = a.tool==='cursor' ? 'Connect Cursor' : 'Connect MCP now';
+  const options = wrong ? `<div class="acts"><button class="pill-btn" data-go="linkhelp">Link to work@…</button><button class="text-btn" data-act="keepsep">Keep it separate</button></div>`
+   : left ? `<div class="opts">
+    <div class="opt">${ph('hands_paste_command')}<button class="pill-btn" style="align-self:flex-start" data-go="${a.tool==='cursor'?'cursor':'connect'}">${btnLabel}</button><p>One command plus one browser approval.</p>
+      <button class="text-btn sm" style="align-self:flex-start" data-act="tool">${a.tool==='cursor'?'I use Claude Code too':'I use Cursor'}</button></div>
+    <div class="opt">${ph('laptop_closed_mug')}<button class="text-btn" style="align-self:flex-start;height:44px" data-act="close">Close for now</button><p>Upload and sessions open before 12/14. We'll email ${a.email}.</p></div></div>`
+   : `<div class="acts"><button class="text-btn" data-act="close">Close for now</button></div>`;
+  return topBar(2) + `<div class="body"><div class="col"><p class="eyebrow">You're in, ${a.name.split(' ')[0]}</p><h2 class="title">Can I do anything tonight, or just wait for 12/14?</h2><p class="answer">${answer}</p>${options}${emailLine(a,s)}</div>
+<div class="col"><div class="panel rows">${rowsFor(a,s)}</div>${TERMS_LINE}${FOOTER(s)}</div></div>`;
+};
+
+S.connect = (s) => {
+  const a = ACCOUNTS.new;
+  const st = s.drawing ? 'done' : 'todo';
+  return topBar(2) + `<div class="body"><div class="col"><p class="eyebrow">Do now · a few minutes</p><h2 class="title">Connect Claude Code to whales.</h2>
+<ol class="howto"><li>Copy this and paste it in Terminal.</li><li>In Claude Code, type <b>/mcp</b> and approve whales in the browser.</li></ol>
+<div class="cmd"><span>claude mcp add --transport http whales https://whales.gojuly.ai/mcp</span><button data-act="copy">${s.copied?'Copied':'Copy'}</button></div>
+<div class="acts"><button class="pill-btn" data-act="approved" ${s.drawing?'disabled':''}>${s.drawing?'Connected':'I approved it'}</button><button class="text-btn sm" data-act="help">Won't connect?</button></div>
+${s.help?`<div class="help"><span>Run <b>claude mcp list</b>: whales should be listed.</span><span>Still missing? Restart Claude Code, then run /mcp again.</span><span>Full instructions: <a href="#">whales.gojuly.ai/mcp ↗</a></span></div>`:''}
+<p class="tiny">Sessions start counting once it's approved.</p></div>
+<div class="col">${ph('hands_paste_command','','height:260px')}<div class="panel rows">
+<div class="row">${mark(st, s.drawing)}<span class="nm">Claude Code</span><span class="st">${s.drawing?'Connected':s.copied?'Waiting for approval…':'To do'}</span></div>
+<div class="row">${mark('todo')}<span class="nm">Sessions captured</span><span class="st">Starts once connected</span></div></div>
+${s.drawing?`<div class="acts"><button class="text-btn" data-go="waiting">Done for tonight</button></div>`:''}</div></div>`;
+};
+
+S.returning = (s) => { s.acct='linked'; return S.first(s); };
+S.cursor = (s) => {
+  const a = ACCOUNTS.cursor;
+  return topBar(2) + `<div class="body"><div class="col"><p class="eyebrow">You're in</p><h2 class="title">Can I do anything tonight, or just wait for 12/14?</h2><p class="answer">Yes, one thing: connect Cursor.</p>
+<p class="small">Open Cursor Settings → MCP → Add server, and paste:</p>
+<div class="cmd"><span>https://whales.gojuly.ai/mcp</span><button data-act="copy">${s.copied?'Copied':'Copy'}</button></div>
+<div class="acts"><button class="pill-btn" data-act="approved" ${s.drawing?'disabled':''}>${s.drawing?'Connected':'Connect Cursor'}</button><button class="text-btn sm" data-act="help">Won't connect?</button></div>
+${s.help?`<div class="help"><span>Check that whales shows a green dot in Cursor's MCP list.</span><span>Full instructions: <a href="#">whales.gojuly.ai/mcp ↗</a></span></div>`:''}
+<button class="text-btn sm" style="align-self:flex-start" data-go="first">I use Claude Code too</button>${emailLine(a,s)}</div>
+<div class="col">${ph('laptop_two_windows','','height:220px')}<div class="panel rows">${rowsFor({...a, mcp:false}, s)}</div>${FOOTER(s)}</div></div>`;
+};
+S.unknown = (s) => { s.unknown = s.unknown ?? true; s.acct = s.acct || 'new'; return S.first(s); };
+S.waiting = (s) => {
+  const a = {...ACCOUNTS.new, mcp:true};
+  return topBar(2) + `<div class="body"><div class="col"><p class="eyebrow">Set up</p><h2 class="title">Can I do anything tonight, or just wait for 12/14?</h2><p class="answer">Nothing more tonight. Upload opens before 12/14.</p>
+${emailLine(a,s)}<div class="acts"><button class="text-btn" data-act="close">Close for now</button></div></div>
+<div class="col">${ph('phone_morning_email','','height:260px')}<div class="panel rows">${rowsFor(a,s)}</div>${FOOTER(s)}</div></div>`;
+};
+S.opens = (s) => `<div class="top"><span class="logo">Email · to maya@example.com</span><span class="tiny">outside the product</span></div>
+<div class="outside"><div class="mail">${ph('phone_morning_email')}<div class="mb"><p class="tiny">From july ai · to maya@example.com</p><h3>Setup is open: finish before 12/14</h3>
+<p class="small">Upload is open for july ai's design experiment. It opens your invite page at the first step left.</p>
+<button class="pill-btn" style="align-self:flex-start" data-go="upload">Finish setup</button></div></div></div>`;
+S.upload = (s) => {
+  const a = {...ACCOUNTS.new, mcp:true, sessions:true};
+  const files = s.files||[];
+  return topBar(2) + `<div class="body"><div class="col"><p class="eyebrow">Set up</p><h2 class="title">Can I do anything tonight, or just wait for 12/14?</h2><p class="answer">Yes, one thing: upload work you've shipped.</p>
+<div class="panel" style="padding:16px;display:flex;flex-direction:column;gap:12px"><div class="drop"><b>Drop files here</b><span class="small">Chat exports, screenshots, PDFs. Or add a Figma or website link.</span>
+<button class="text-btn sm" data-act="addfile">Choose files</button></div>
+${files.length?`<div class="files">${files.map(f=>`<span>${f}</span>`).join('')}</div>`:''}
+<div class="acts"><button class="pill-btn" data-act="doupload" ${files.length?'':'disabled'}>Upload</button><button class="text-btn sm" data-act="addfile">Add a Figma link</button></div></div>
+<p class="tiny">Uses the same uploader as whales. Client names stay private.</p></div>
+<div class="col">${ph('design_work_spread','','height:260px')}<div class="panel rows">${rowsFor({...a, upload:!!s.uploaded}, {...s, uploadOpen:true})}</div>${FOOTER(s)}</div></div>`;
+};
+S.ready = (s) => topBar(3) + `<div class="body one" style="position:relative"><div class="col" style="z-index:1"><p class="eyebrow">Set up</p><h2 class="title">You're set for 12/14.</h2><p class="answer">No. Nothing to do until it opens.</p>
+<div class="panel rows" style="background:var(--white)"><div class="folded">${mark('done')}<span>Claude Code ✓ · Work uploaded ✓ · Sessions captured ✓ <span class="tag">count unverified</span></span></div></div>${TERMS_LINE}</div></div>${ph('desk_ready_evening','ghost')}`;
+
+S.ops = (s) => {
+  const k = s.opsAcct || 'new';
+  const inner = S.first({acct:k, unknown:!!s.opsUnk});
+  return `<div class="top"><span class="logo">Ops preview only</span><span class="tiny">never shown to invitees</span></div>
+<div class="body"><div class="col ops"><p class="eyebrow">Render the set up page as</p>
+<div class="seg">${Object.entries({new:'New',linked:'Returning, linked',wrong:'Returning, wrong Gmail',cursor:'Cursor only'}).map(([kk,l])=>`<button data-act="ops" data-k="${kk}" class="${kk===k?'on':''}">${l}</button>`).join('')}</div>
+<label class="check"><input type="checkbox" data-act="opsunk" ${s.opsUnk?'checked':''}> Force unknown on every row</label>
+<div class="note">Seeded states for checking copy before setup opens. Counts shown to invitees come only from /me/setup.</div></div>
+<div class="col"><div class="mini"><div class="scr">${inner}</div></div></div></div>`;
+};
+
+// ---------- frames (in golden-workflow order) ----------
+const FRAMES = [
+  ['invite-arrives','slack','Invite link arrives','Any day before 12/14, often in the evening, on a laptop · Slack or email link · before'],
+  ['read-invite','invite','Read the invite','First minute on the page · anchor 1 Invite · before'],
+  ['google-popup','signin','Sign in, in the page','Right after reading, before Accept · Google picker over anchor 2 · at the moment'],
+  ['account-chip','chip','See who you\'ll join as','Seconds after sign-in · account chip with linked / new · at the moment'],
+  ['wrong-account','wrong','Not this one: switch Gmail','Only if the signed-in Gmail differs from the whales one · when plans change'],
+  ['link-support','linkhelp','Can\'t find it? We\'ll link them','After two switches that still don\'t match · fallback'],
+  ['accept','accept','Accept as maya@example.com','Same sitting · anchor 2, What we capture open · at the moment'],
+  ['first-use','first','KEY SCREEN · I accepted, now what?','Right after Accept, same evening · anchor 3 Set up, new user'],
+  ['connect-mcp','connect','Copy, approve, ✓','A few minutes, same sitting · connect panel · at the moment'],
+  ['returning-skip','returning','Done steps folded away','At Accept or any later visit · returning, linked · after'],
+  ['cursor-setup','cursor','Connect Cursor','Right after Accept, or after tapping I use Cursor · at the moment'],
+  ['status-unknown','unknown','Unknown, not failed','Any visit where the backend has no data for a row · fallback'],
+  ['waiting','waiting','Wait, with an email heads-up','Between Accept and setup opening (gap set by ops) · after'],
+  ['setup-opens','opens','Finish setup email','The day ops opens setup, before 12/14 · after'],
+  ['upload','upload','Upload past work','Opening day or any day after, before 12/14 · after'],
+  ['ready','ready','Ready for 12/14','Before 12/14 · done state, no button · after'],
+  ['ops-preview','ops','Ops preview only','Ops checks each seeded state before setup opens'],
+];
+const state = FRAMES.map(f => ({}));
+const view = FRAMES.map(f => f[1]);
+const win = document.getElementById('window');
+win.innerHTML = FRAMES.map((f,i)=>`<section class="fr" id="f-${f[0]}" data-i="${i}"><p class="cap"><b>${i<16?i+1:'Ops'} · ${f[2]}</b> — ${f[3]}</p><div class="scr"></div></section>`).join('');
+const render = (i) => { win.children[i].querySelector('.scr').innerHTML = S[view[i]](state[i]); };
+FRAMES.forEach((_,i)=>render(i));
+
+document.getElementById('rail').innerHTML = FRAMES.map((f,i)=>`<button data-jump="${i}"><b>${i<16?i+1:'Ops'}</b>${f[2].replace('KEY SCREEN · ','')}</button>`).join('');
+
+win.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-go],[data-act]'); if (!b) return;
+  const fr = b.closest('.fr'); const i = +fr.dataset.i; const s = state[i];
+  if (b.tagName === 'A') e.preventDefault();
+  if (b.dataset.go) { view[i] = b.dataset.go; if (b.dataset.go==='signin') s.picker = true; if (b.dataset.go==='first' && !s.acct) s.acct = 'new'; s.closed=false; return render(i); }
+  const k = b.dataset.k;
+  switch (b.dataset.act) {
+    case 'picker': s.picker = true; break;
+    case 'closepicker': s.picker = false; break;
+    case 'pick': s.acct = k==='wrong' ? undefined : k; view[i] = k==='wrong' ? 'wrong' : 'chip'; if(k!=='wrong') s.acct=k; break;
+    case 'agree': s.agree = b.checked; break;
+    case 'switch': s.switches = (s.switches||0)+1; if (s.switches>=2) view[i]='linkhelp'; break;
+    case 'dolink': s.linked = true; break;
+    case 'exp': s.exp = s.exp===k ? null : k; break;
+    case 'close': s.closed = true; if (view[i]!=='first') { view[i]='first'; s.acct = s.acct||'new'; } break;
+    case 'reopen': s.closed = false; break;
+    case 'tool': s.acct = (s.acct==='cursor') ? 'new' : 'cursor'; break;
+    case 'keepsep': s.acct = 'new'; break;
+    case 'copy': s.copied = true; break;
+    case 'help': s.help = !s.help; break;
+    case 'approved': s.drawing = true; render(i);
+      // signature moment: the circle draws its tick, then the row folds into the ✓ line
+      setTimeout(()=>{ const row = fr.querySelector('.mk.draw')?.closest('.row'); row && row.classList.add('fold'); }, 700);
+      return;
+    case 'refresh': s.unknown = false; break;
+    case 'editemail': s.editEmail = true; break;
+    case 'saveemail': s.editEmail = false; break;
+    case 'addfile': s.files = [...(s.files||[]), (s.files||[]).length ? 'figma.com/file/… (link)' : 'case-study.pdf']; break;
+    case 'doupload': s.uploaded = true; render(i); setTimeout(()=>{ view[i]='ready'; render(i); }, 900); return;
+    case 'ops': s.opsAcct = k; break;
+    case 'opsunk': s.opsUnk = b.checked; break;
+  }
+  render(i);
+});
+
+const railBtns = () => document.querySelectorAll('#rail button');
+document.getElementById('rail').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-jump]'); if (!b) return;
+  const i = +b.dataset.jump;
+  railBtns().forEach(x=>x.classList.toggle('on', x===b));
+  [...win.children].forEach((f,j)=>f.classList.toggle('hl', j===i));
+  win.children[i].scrollIntoView({behavior:'smooth', inline:'start', block:'nearest'});
+});
+
+const KEY = 7;
+document.getElementById('demo').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-demo]'); if (!b) return;
+  const d = b.dataset.demo;
+  if (d==='reset') { FRAMES.forEach((f,i)=>{ state[i]={}; view[i]=f[1]; render(i); }); document.querySelectorAll('#demo button').forEach(x=>x.classList.toggle('on', x.dataset.demo==='new')); return; }
+  const s = state[KEY]; view[KEY] = 'first'; s.closed = false;
+  if (d==='unknown') { s.unknown = !s.unknown; b.classList.toggle('on', s.unknown); }
+  else { s.acct = d; document.querySelectorAll('#demo [data-demo]').forEach(x=>{ if(!['unknown','reset'].includes(x.dataset.demo)) x.classList.toggle('on', x===b); }); }
+  render(KEY);
+  [...win.children].forEach((f,j)=>f.classList.toggle('hl', j===KEY));
+  win.children[KEY].scrollIntoView({behavior:'smooth', inline:'start', block:'nearest'});
+});
+</script>
+</body>
+</html>
