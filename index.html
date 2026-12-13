@@ -522,6 +522,9 @@ html.vt-sheet{view-transition-name:sheet}
 .wk-btns{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 #wk-err{color:#a3341f}
 .sess.rd a{grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:52px}
+.sess.rd.off{border-color:var(--faint);background:transparent}
+.sess.rd .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;padding:12px 14px;color:var(--faint);cursor:not-allowed}
+.sess.rd .row .t,.sess.rd .row .m{color:inherit}
 .sess .d{font:700 18px/1 var(--hand);color:var(--coral)} .sess .t{font-weight:700} .sess .m{font-size:13px;color:var(--sub)}
 .dots{display:flex;gap:8px;align-items:center}
 .dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
@@ -621,7 +624,7 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
 .lyr h3{padding-right:28px}
 .lyr p{margin:0 0 12px;font-size:16px;line-height:1.5}
 .lyr ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:16px;line-height:1.45}
-.g-why{font-size:14px}
+.g-why{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin:0 0 0 3px;padding:0;border:1.5px solid var(--sub);border-radius:50%;background:none;color:var(--sub);font:600 10px/1 var(--body);vertical-align:1px;cursor:pointer;position:relative;transition:color .15s,border-color .15s,background .15s}.g-why::after{content:"";position:absolute;inset:-12px}.g-why:hover{border-color:var(--ink);color:var(--ink)}.g-why:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
 .aclose{position:absolute;top:10px;right:12px;border:none;background:none;font:400 26px/1 var(--body);color:var(--sub);cursor:pointer;padding:4px 8px}
 .proto{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;background:#f8dc8c;border:1.5px solid #8a5a00;border-radius:999px;box-shadow:0 2px 0 #8a5a00}
 .proto .hand{font-size:17px;color:#8a5a00;margin-right:4px}
@@ -725,7 +728,7 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
 #p-gallery{width:calc(100vw - 48px);margin-inline:calc((100% - (100vw - 48px))/2);display:flex;flex-direction:column;gap:18px}
 .g-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
 .g-head .g-note{margin:0;max-width:62ch}
-.g-ask{color:var(--ink);font-weight:700;font-size:16px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.g-ask{color:var(--ink);font-weight:700;font-size:16px;text-decoration:none;background:linear-gradient(currentColor,currentColor) left bottom/100% 2px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding-bottom:2px}
 .g-head h2{margin:0;font-size:clamp(40px,6vw,64px)}
 .g-head .eyebrow{margin:0 0 4px}
 .g-note{margin:0}
@@ -800,7 +803,7 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
 .g-tcol .g-open{width:100%}
 .g-check{display:flex;align-items:center;gap:10px;font:700 16px var(--body);color:var(--ink);cursor:pointer;padding:8px 4px}
 .g-check input{width:22px;height:22px;margin:0;accent-color:var(--cobalt);cursor:pointer}
-.g-pick{font:700 13px var(--body);color:var(--paper-2);background:var(--cobalt);padding:4px 8px;border-radius:999px}
+.g-pick{margin-top:8px;font:700 15px var(--body);color:var(--cobalt);background:var(--paper-2);border:2px solid var(--cobalt);padding:8px 18px;border-radius:10px;cursor:pointer;box-shadow:3px 3px 0 var(--cobalt)}.g-pick:hover{background:var(--sky)}.g-pick:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--cobalt)}.g-pick.on{color:var(--paper-2);background:var(--cobalt)}
 .g-thumb{width:176px;height:111px;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;padding:0;cursor:pointer;background:#fff;position:relative}
 .g-thumb .mock{position:absolute;left:0;top:0;width:440px;height:278px;transform:scale(.4);transform-origin:0 0}
 .g-thumb:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
@@ -1139,7 +1142,11 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
         </div>
       </div>
       <div class="wb" data-body="few">
-        <p style="margin:0;color:var(--sub)">Content coming soon…</p>
+        <p style="margin:0;color:var(--sub)">Pending data upload. Come back to view your design intelligence layer's case studies after data upload is done.</p>
+        <ul class="sess rd off">
+          <li><span class="row" aria-disabled="true"><span class="t">Alta Redesign</span><span class="m">Coming soon</span></span></li>
+          <li><span class="row" aria-disabled="true"><span class="t">Greenjob Board Redesign</span><span class="m">Coming soon</span></span></li>
+        </ul>
       </div>
     </li>
   </ol>
@@ -1211,8 +1218,8 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
 <section class="page cfm" id="p-confirmed" hidden>
   <div class="cfm-head"><h2>The onboarding process is complete!</h2>
     <p class="sub">Use the leaderboard below to view how many times your design layer has been called.</p></div>
-  <a class="cfm-wrap" href="leaderboard.html" target="_blank" rel="noopener" aria-label="Open the layer leaderboard in a new tab">
-    <iframe class="cfm-board" src="leaderboard.html" title="Layer leaderboard" loading="lazy" tabindex="-1"></iframe>
+  <a class="cfm-wrap" href="leaderboard.html" target="_blank" rel="noopener" aria-label="Open the Design Intelligence Leaderboard in a new tab">
+    <iframe class="cfm-board" src="leaderboard.html" title="Design Intelligence Leaderboard" loading="lazy" tabindex="-1"></iframe>
     <span class="cfm-ov" aria-hidden="true"><span class="cfm-pill">View the leaderboard in a new tab<span class="arr"> &#8599;</span></span></span>
   </a>
   <div class="pd-nav"><a class="btn ghost" href="#gallery"><span aria-hidden="true">&#8592; </span>Back to the gallery</a></div>
@@ -1221,8 +1228,7 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
 <section class="page gal" id="p-gallery" hidden>
   <div class="g-head">
     <div><p class="eyebrow">made in the network</p><h2>Designer Gallery</h2></div>
-    <p class="small g-note">View the designers participating in this experiment. <span class="g-ask">Then select one designer whose layer you want to use in your design work.</span> <span class="example" data-sample>sample designs</span></p>
-    <button type="button" class="wlink g-why" id="g-why" aria-haspopup="dialog">What does it mean to select a designer's layer?</button>
+    <p class="small g-note">View the designers participating in this experiment. <span class="g-ask">Then choose a designer whose work you admire, and select their intelligence layer<button type="button" class="g-why" id="g-why" aria-haspopup="dialog" aria-label="What does it mean to select a designer's layer?" title="What does it mean to select a designer's layer?">?</button> to use in your designs.</span> <span class="example" data-sample>sample designs</span></p>
     <div class="g-toggle" role="group" aria-label="View">
       <button type="button" id="g-v-gallery" aria-pressed="true">Gallery view</button>
       <button type="button" id="g-v-list" aria-pressed="false">List view</button>
@@ -2063,6 +2069,10 @@ auth.querySelectorAll(".accts button").forEach(b=>b.onclick=()=>{
     setTimeout(proceed,LINKED_HOLD);
   },900);
 });
+// Prototype deep link: ?preview&as=ready&go=gallery signs in as that sample account and opens the page, skipping the modal.
+{const q=new URLSearchParams(location.search), b=window.WHALES_CONFIG.preview&&q.get("as")&&auth.querySelector('.accts button[data-st="'+q.get("as")+'"]');
+ if(b){window.__setAcct({name:b.querySelector("b").textContent,mail:b.querySelector("i").textContent,st:b.dataset.st,accepted:true});
+   location.replace("#"+(q.get("go")||"welcome"));}}
 }
 </script>
 
@@ -2165,7 +2175,7 @@ function buildRing(){
 ring.textContent="";
 items=designs.map((d,i)=>{
   const el=document.createElement("div"); el.className="g-item";
-  el.innerHTML=`<div class="g-slab"><button type="button" class="g-card" aria-label="Open ${esc(d.title)} by ${esc(d.name)}">${art(d)}<span class="g-sheen"></span></button></div><div class="g-cap"><div class="g-capn"><span>${esc(d.name)}</span>${li(d)}<span class="g-pick" hidden>✓ Selected</span></div>${short(d)?`<p class="g-capf">${esc(short(d))}</p>`:""}</div>`;
+  el.innerHTML=`<div class="g-slab"><button type="button" class="g-card" aria-label="Open ${esc(d.title)} by ${esc(d.name)}">${art(d)}<span class="g-sheen"></span></button></div><div class="g-cap"><div class="g-capn"><span>${esc(d.name)}</span>${li(d)}</div>${short(d)?`<p class="g-capf">${esc(short(d))}</p>`:""}<button type="button" class="g-pick" aria-pressed="false">Select this designer's layer</button></div>`;
   const slab=el.querySelector(".g-slab"), card=el.querySelector(".g-card");
   el.addEventListener("mouseenter",()=>hovering=true); el.addEventListener("mouseleave",()=>hovering=false);
   el.addEventListener("focusin",()=>hovering=true); el.addEventListener("focusout",()=>hovering=false);
@@ -2175,15 +2185,20 @@ items=designs.map((d,i)=>{
     slab.style.setProperty("--mx",`${x*100}%`); slab.style.setProperty("--my",`${y*100}%`); });
   card.addEventListener("pointerleave",()=>{slab.classList.remove("tracking");slab.style.setProperty("--rx","0deg");slab.style.setProperty("--ry","0deg");});
   card.addEventListener("click",()=>openModal(i,card));
+  // Select straight from the card; pressing it again unselects, like the list view's radio.
+  el.querySelector(".g-pick").addEventListener("click",()=>pick(selected===d.id?null:d.id));
   ring.appendChild(el); return el;
 });
 // Fewer than 3 designers don't make a ring: they stand still, side by side, 40° apart and centred.
 N=designs.length; STEP=N<3?40:360/N; rot=N<3?-(N-1)*STEP/2:0; fit();
 }
 // Scale the ring to fill the stage: wider and taller screens get bigger cards.
-const fit=()=>{const gs=Math.max(1,Math.min(1.9,stage.clientWidth/1150,(innerHeight-300)/400));ring.style.setProperty("--gs",gs.toFixed(3));
+const fit=()=>{const it=items[0], slabH=item0H(), fullH=it?it.offsetHeight:0; if(!fullH)return;
+  // Size the cards so the whole card, its caption and its Select button fit between the header and the bottom buttons.
+  const top=stage.getBoundingClientRect().top+scrollY, nav=page.querySelector(".g-nav"), avail=innerHeight-top-(nav?nav.offsetHeight:56)-42;
+  const gs=Math.max(1,Math.min(1.9,stage.clientWidth/1150,(avail-40)/fullH));ring.style.setProperty("--gs",gs.toFixed(3));
   // The stage hugs the front card and its caption, so the designs sit right under the header; the tilted side cards may spill past it.
-  if(innerWidth>720)stage.style.height=Math.round(item0H()*gs+120)+"px";};
+  if(innerWidth>720){stage.style.height=Math.round(fullH*gs+40)+"px";ring.style.top=Math.round(16+slabH*gs/2)+"px";}else ring.style.top="";};
 const item0H=()=>(items[0]&&items[0].querySelector(".g-slab").offsetHeight)||278;
 addEventListener("resize",fit); new ResizeObserver(fit).observe(stage);
 const BASE=reduce?1.5:6;
@@ -2247,7 +2262,7 @@ const keepSel=(id)=>{try{id===null?localStorage.removeItem(selKey()):localStorag
 selected=readSel();
 function syncSel(){
   list.querySelectorAll(".g-cb").forEach(cb=>cb.checked=cb.dataset.id===selected);
-  items.forEach((el,i)=>el.querySelector(".g-pick").hidden=designs[i].id!==selected);
+  items.forEach((el,i)=>{const b=el.querySelector(".g-pick"), on=designs[i].id===selected; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); b.textContent=on?"✓ Layer selected":"Select this designer's layer";});
   const b=document.getElementById("g-sel"), on=modalIdx!==null&&!!designs[modalIdx]&&designs[modalIdx].id===selected;
   b.classList.toggle("on",on); b.textContent=on?"Unselect":selected!==null?"Switch to this designer":"Select designer's layer";
   document.getElementById("g-confirm").setAttribute("aria-disabled",selected===null?"true":"false");
