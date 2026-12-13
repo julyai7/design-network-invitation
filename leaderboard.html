@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layer Leaderboard</title>
+<!-- Copy of the "Layer Leaderboard" Claude artifact (https://claude.ai/artifact/8TTsYWo9xsF6nqpXAJFozz),
+     kept here so the invitation can embed it: claude.ai pages can't be framed by other sites. -->
+<meta name="claude:search" content="A leaderboard mock-up ranking designers' custom AI design layers. Each layer earns a point every time another designer calls it and another point every time content it produced is used. Ranked rows show calls, used outputs and total points with a live activity feed and search, in a black, navy and white layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE work: a calm product screen, sleek and quiet
+   IDEA a scoreboard of design layers, each point a call or a used output
+   PICTURE the ranked list itself, each row a split bar of calls and used outputs
+   COLOUR black, navy #1b2b52 and white: black for calls, navy for used outputs and the leader card
+   TYPE Manrope 800 for figures + Manrope
+   LAYOUT title and controls across the top; leader strip; list left, live feed right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0a0b);--ink:light-dark(#0a0a0b,#f5f6f8);--mute:light-dark(#5f6573,#9aa1b0);--line:light-dark(#ebedf1,#1d2333);--soft:light-dark(#f4f5f8,#121829);--calls:light-dark(#0a0a0b,#f5f6f8);--used:light-dark(#3d6bff,#8aa8ff);--navy:#1b2b52;--onnavy:#ffffff;--up:light-dark(#1b2b52,#a9bdf0);--down:light-dark(#5f6573,#9aa1b0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;margin-bottom:28px}
+h1{font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+.sub{margin:0;color:var(--mute);font-size:15px}
+.rule{display:inline-flex;align-items:center;gap:6px;margin-right:14px;white-space:nowrap}
+.key{width:10px;height:10px;border-radius:3px;display:inline-block}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=search]{font:inherit;font-size:16px;height:44px;width:220px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:0 14px}
+button:focus-visible,input:focus-visible,.row:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.lead{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.card{background:var(--soft);border-radius:16px;padding:18px 20px}
+.card.top{background:var(--navy);color:var(--onnavy);display:flex;align-items:center;gap:16px}
+.card .lab{font-size:13px;color:var(--mute);font-weight:600}
+.card.top .lab{color:#b9c5e3}
+.big{font-size:clamp(28px,3vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top .who{flex:1}
+.top .nm{font-weight:800;font-size:17px;line-height:1.25}
+.top .ds{font-size:14px;color:#b9c5e3}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}
+.head,.row{display:grid;grid-template-columns:40px minmax(0,2.1fr) minmax(0,1fr) 64px 64px 76px 40px;gap:14px;align-items:center}
+.head{font-size:13px;color:var(--mute);font-weight:600;padding:0 14px 10px;border-bottom:1px solid var(--line)}
+.head .n,.row .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.list{position:relative}
+.item{border-bottom:1px solid var(--line);background:var(--bg)}
+.row{padding:14px;cursor:pointer;border-radius:12px;min-height:64px}
+.row:hover{background:var(--soft)}
+.rank{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;color:var(--mute)}
+.item:nth-child(-n+3) .rank{color:var(--ink)}
+.lay{display:flex;align-items:center;gap:12px}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+.lay b{display:block;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lay span{display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;border-radius:4px;background:var(--line);display:flex;overflow:hidden}
+.bar i{display:block;height:100%;transition:width .5s ease}
+.bar .c{background:var(--calls)}
+.bar .u{background:var(--used)}
+.pts{font-weight:800;font-size:17px}
+.chg{font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+.chg.up{color:var(--up)}.chg.dn{color:var(--down)}.chg.eq{color:var(--mute)}
+.flash .pts{animation:pop .7s ease}
+@keyframes pop{0%{color:var(--used)}100%{color:inherit}}
+.more{display:none;padding:4px 14px 18px 68px;gap:24px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.item.open .more{display:grid}
+.more .lab{font-size:13px;color:var(--mute);font-weight:600}
+.more .v{font-weight:700}
+.empty{padding:40px 14px;color:var(--mute);text-align:center}
+aside .card{padding:20px}
+aside h2{font-size:17px;margin:0 0 4px;font-weight:800}
+aside .lab{margin-bottom:14px;display:block}
+.feed{list-style:none;margin:0;padding:0;max-height:520px;overflow:hidden}
+.feed li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}
+.feed li:first-child{border-top:0}
+.feed .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.tag.call{background:var(--calls);color:var(--bg)}
+.tag.use{background:var(--used);color:var(--bg)}
+.feed time{color:var(--mute);font-size:13px;white-space:nowrap}
+.feed .new{animation:in .4s ease}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.note{font-size:13px;color:var(--mute);margin-top:24px}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}.lead{grid-template-columns:repeat(2,minmax(0,1fr))}.card.top{grid-column:1/-1}}
+@media(max-width:760px){.head,.row{grid-template-columns:32px minmax(0,1fr) 72px 40px}.head .hb,.head .hc,.head .hu,.row .bw,.row .cc,.row .uu{display:none}.more{padding-left:14px;grid-template-columns:repeat(2,minmax(0,1fr))}input[type=search]{width:100%}.ctrls{width:100%}.ctrls .sw{flex:1}}
+@media(max-width:600px){.lead{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lead .card:not(.top){padding:12px}.lead .big{font-size:22px}.row{padding:12px 6px}.head{padding:0 6px 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Layer leaderboard</h1>
+      <p class="sub"><span class="rule"><i class="key" style="background:var(--calls)"></i>1 point per call</span><span class="rule"><i class="key" style="background:var(--used)"></i>1 point per output used</span></p>
+    </div>
+    <div class="ctrls">
+      <div class="sw"><input type="search" id="q" placeholder="Search layers" aria-label="Search layers or designers"></div>
+    </div>
+  </header>
+
+  <section class="lead" id="lead"></section>
+
+  <div class="main">
+    <section aria-label="Rankings">
+      <div class="head"><span>#</span><span>Layer</span><span class="hb">Calls and used</span><span class="n hc">Calls</span><span class="n hu">Used</span><span class="n">Points</span><span class="n">±</span></div>
+      <div class="list" id="list"></div>
+      <p class="note">Sample data for the mock-up. Select a layer to see its use rate and top callers.</p>
+    </section>
+    <aside>
+      <div class="card">
+        <h2>Live activity</h2>
+        <span class="lab">Every call and every used output, as it lands</span>
+        <ul class="feed" id="feed"></ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+{
+const L=[
+ {id:'qe',n:'Quiet Editorial',d:'Mira Okafor',h:16,w:[412,171],m:[1688,702],a:[14210,6120],r:1},
+ {id:'dd',n:'Dense Dashboards',d:'Jonah Reyes',h:212,w:[455,98],m:[1902,431],a:[13050,3720],r:-1},
+ {id:'ss',n:'Soft Systems',d:'Priya Natarajan',h:280,w:[301,142],m:[1310,590],a:[10880,4960],r:2},
+ {id:'mf',n:'Motion First',d:'Theo Lindqvist',h:340,w:[288,77],m:[1240,355],a:[9420,2610],r:0},
+ {id:'gp',n:'Grid Purist',d:'Ana Ruiz',h:24,w:[240,119],m:[1015,488],a:[8730,3940],r:-2},
+ {id:'wo',n:'Warm Onboarding',d:'Sam Whitfield',h:150,w:[206,96],m:[930,402],a:[7120,3305],r:3},
+ {id:'tl',n:'Type-Led Marketing',d:'Kenji Mori',h:250,w:[198,61],m:[866,290],a:[6990,2210],r:0},
+ {id:'ad',n:'Accessible by Default',d:'Lea Brandt',h:190,w:[166,88],m:[742,371],a:[5480,2890],r:1},
+ {id:'mc',n:'Mobile Checkout',d:'Omar Haddad',h:200,w:[150,52],m:[688,240],a:[5210,1840],r:-1},
+ {id:'pe',n:'Playful Empty States',d:'Zoe Park',h:320,w:[121,47],m:[540,205],a:[3960,1580],r:-3}
+];
+const P={week:'w',month:'m',all:'a'},PN={week:'this week',month:'this month',all:'all time'};
+const st={p:'week',q:'',open:null,live:true};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('en-US');
+const ini=s=>s.split(' ').map(w=>w[0]).join('').slice(0,2);
+const pts=l=>{const v=l[P[st.p]];return v[0]+v[1]};
+const ranked=()=>[...L].sort((a,b)=>pts(b)-pts(a));
+const others=id=>L.filter(x=>x.id!==id);
+function callers(l){let s=l.h*97+7;const o=others(l.id),out=[];while(out.length<3){s=s*16807%2147483647;const c=o[s%o.length];if(!out.includes(c))out.push(c)}return out}
+
+function lead(r){
+  const t=r[0],tv=t[P[st.p]];let c=0,u=0;L.forEach(l=>{const v=l[P[st.p]];c+=v[0];u+=v[1]});
+  $('lead').innerHTML=`
+  <div class="card top"><div class="av" style="background:#ffffff;color:#1b2b52">${esc(ini(t.d))}</div><div class="who"><div class="lab">Top layer ${PN[st.p]}</div><div class="nm">${esc(t.n)}</div><div class="ds">${esc(t.d)}</div></div><div class="big">${fmt(tv[0]+tv[1])}</div></div>
+  <div class="card"><div class="lab">Calls</div><div class="big">${fmt(c)}</div></div>
+  <div class="card"><div class="lab">Outputs used</div><div class="big">${fmt(u)}</div></div>`;
+}
+
+function render(flashId){
+  const before={};document.querySelectorAll('.item').forEach(e=>before[e.dataset.id]=e.getBoundingClientRect().top);
+  const r=ranked(),max=pts(r[0]),q=st.q.toLowerCase();
+  lead(r);
+  const rows=r.map((l,i)=>({l,i})).filter(({l})=>!q||(l.n+' '+l.d).toLowerCase().includes(q));
+  $('list').innerHTML=rows.length?rows.map(({l,i})=>{
+    const v=l[P[st.p]],p=v[0]+v[1],ch=st.p==='all'?0:l.r,cs=callers(l);
+    const chg=ch>0?`<span class="chg up">↑${ch}</span>`:ch<0?`<span class="chg dn">↓${-ch}</span>`:`<span class="chg eq">–</span>`;
+    return `<div class="item${st.open===l.id?' open':''}${flashId===l.id?' flash':''}" data-id="${l.id}">
+      <div class="row" tabindex="0" role="button" aria-expanded="${st.open===l.id}">
+        <span class="rank">${i+1}</span>
+        <div class="lay"><div class="av" style="background:var(--navy)">${esc(ini(l.d))}</div><div><b>${esc(l.n)}</b><span>${esc(l.d)}</span></div></div>
+        <div class="bw"><div class="bar" style="width:${(p/max*100).toFixed(1)}%"><i class="c" style="width:${(v[0]/p*100).toFixed(1)}%"></i><i class="u" style="width:${(v[1]/p*100).toFixed(1)}%"></i></div></div>
+        <span class="n cc">${fmt(v[0])}</span><span class="n uu">${fmt(v[1])}</span>
+        <span class="n pts">${fmt(p)}</span>${chg}
+      </div>
+      <div class="more">
+        <div><div class="lab">Use rate</div><div class="v">${Math.round(v[1]/v[0]*100)}% of calls used</div></div>
+        <div><div class="lab">Points ${PN[st.p]}</div><div class="v">${fmt(v[0])} calls + ${fmt(v[1])} used</div></div>
+        <div><div class="lab">Top callers</div><div class="v">${cs.map(c=>esc(c.d.split(' ')[0])).join(', ')}</div></div>
+      </div></div>`}).join(''):`<div class="empty">No layers match “${esc(st.q)}”.</div>`;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('.item').forEach(e=>{
+    const b=before[e.dataset.id];if(b==null)return;const dy=b-e.getBoundingClientRect().top;if(!dy)return;
+    e.style.transform=`translateY(${dy}px)`;e.style.transition='none';e.style.position='relative';e.style.zIndex=1;
+    requestAnimationFrame(()=>{e.style.transition='transform .45s cubic-bezier(.2,.8,.2,1)';e.style.transform='';});
+  });
+}
+
+const ago=s=>s<5?'now':s<60?s+'s':Math.floor(s/60)+'m';
+const feed=[];
+function addEvent(l,kind,by,t,isNew){
+  feed.unshift({l,kind,by,t,isNew});if(feed.length>9)feed.pop();
+}
+function drawFeed(){
+  const now=Date.now();
+  $('feed').innerHTML=feed.map(e=>`<li class="${e.isNew?'new':''}"><span class="tag ${e.kind}">+1 ${e.kind==='call'?'call':'used'}</span><span>${e.kind==='call'?`${esc(e.by.d.split(' ')[0])} called <b>${esc(e.l.n)}</b>`:`${esc(e.by.d.split(' ')[0])} used output from <b>${esc(e.l.n)}</b>`}</span><time>${ago(Math.round((now-e.t)/1000))}</time></li>`).join('');
+  feed.forEach(e=>e.isNew=false);
+}
+let seed=42;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const pick=()=>L[Math.floor(rnd()*L.length)];
+function event(live){
+  const l=pick(),kind=rnd()<.68?'call':'use',o=others(l.id),by=o[Math.floor(rnd()*o.length)],k=kind==='call'?0:1;
+  if(live){l.w[k]++;l.m[k]++;l.a[k]++}
+  return {l,kind,by};
+}
+const t0=Date.now();
+for(let i=8;i>=0;i--){const e=event(false);addEvent(e.l,e.kind,e.by,t0-(i*37+12)*1000,false)}
+
+function tick(){
+  if(!st.live)return;
+  const e=event(true);
+  addEvent(e.l,e.kind,e.by,Date.now(),true);render(e.l.id);drawFeed();
+}
+setInterval(tick,1400);
+setInterval(()=>{if(!st.live)drawFeed()},10000);
+
+$('q').addEventListener('input',ev=>{st.q=ev.target.value.trim();render()});
+const toggle=ev=>{const it=ev.target.closest('.item');if(!it)return;st.open=st.open===it.dataset.id?null:it.dataset.id;render()};
+$('list').addEventListener('click',toggle);
+$('list').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(ev)}});
+render();drawFeed();
+}
+</script>
+</body>
+</html>

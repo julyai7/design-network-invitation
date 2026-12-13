@@ -25,4 +25,14 @@ Port 5173 is used because the backend's CORS allowlist already includes `http://
 | `GET /api/auth/google?client=web` | Start Google sign-in; returns `auth_url`, `poll_key` |
 | `GET /api/auth/google/poll?key=` | Wait for the popup to finish; returns the JWT |
 | `GET /api/auth/me` | Restore a returning visitor from the saved token |
-| `GET /api/onboarding/state` | Setup steps (connect / upload / sessions). **Not on the backend yet**: a 404 falls back to an empty new-account state |
+| `GET /api/onboarding/state` | Setup steps (connect / upload / sessions). A 404 falls back to an empty new-account state |
+| `POST /api/design-network/accept` | Record that the designer accepted the experiment terms |
+| `GET /api/design-network/me` | Whether they accepted, plus their About you answers, other email and gallery pick |
+| `PUT /api/design-network/about` | Save the "Tell us about yourself" answers |
+| `PUT` / `DELETE /api/design-network/other-email` | Save (or clear) whether they use Claude Code under another email |
+| `GET /api/design-network/designers` | The Designer Gallery: other participants who shared About you (name and answers, never email) |
+| `PUT /api/design-network/selection` | Pick whose layer to use (one at a time; `null` unselects) |
+| `GET /api/intake/assets`, `POST`, `DELETE` | The designer's uploaded work |
+| `GET /api/agent-pairings/command` | Their personal install command |
+
+The design-network endpoints beyond `accept` and `me` need julyai7/whales_test PR "Design Network: About you, gallery and layer pick". Until it ships they 404: About you and the other email stay in this browser, and the gallery shows its sample designs.
