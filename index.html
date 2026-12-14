@@ -2494,7 +2494,10 @@ window.__gLoad=async()=>{
     const linked=new Set(real.filter(d=>d.key).map(d=>d.key));
     // Your own featured card isn't in your gallery, like everyone's own card. One who hasn't joined yet is shown but
     // can't be added: the server only puts people who joined on a team.
-    designs=[...FEATURED.map((d,i)=>({...d, id:"featured-"+i, notJoined:true})).filter(d=>!linked.has(d.key)&&d.key!==(me&&me.featured)), ...real];
+    // Order: the featured (in-house) designers first, as listed in FEATURED; then everyone with answers; then "coming soon".
+    const rank=d=>{const f=FEATURED.findIndex(x=>x.key===d.key); return f>=0?f:FEATURED.length+(d.pending?1:0);};
+    designs=[...FEATURED.map((d,i)=>({...d, id:"featured-"+i, notJoined:true})).filter(d=>!linked.has(d.key)&&d.key!==(me&&me.featured)), ...real]
+      .map((d,i)=>[rank(d),i,d]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]);
     fromServer=true; gState="ready"; buildRing(); buildList(); view(shown); syncSel(); reconcile();
   }catch(e){ console.warn("[whales] couldn't load the gallery:", e.message);
     // Keep what's already shown; with nothing shown, say it failed rather than "no one has joined".
