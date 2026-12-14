@@ -768,7 +768,8 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
 .g-sheen{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.28),rgba(255,255,255,0) 55%);opacity:0;transition:opacity .4s}
 .g-slab.tracking .g-sheen{opacity:1}
 .g-cap{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:16px;font:600 17px var(--body);color:var(--ink)}
-.g-capn{display:flex;align-items:center;justify-content:center;gap:8px}
+.g-capn{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.g-pn{font-weight:400;font-size:.8em;color:var(--sub)}
 .g-capf{margin:0;font:500 14px var(--body);color:var(--sub)}
 /* about the designer (from onboarding) */
 .g-about{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -1044,6 +1045,7 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
       <div class="wh" role="button" tabindex="0" aria-expanded="false"><span class="n">1</span><div><h3>Tell us about yourself</h3><p class="ev" data-ev></p></div><span class="cue" data-cue></span></div>
       <div class="wb" data-body="none done">
         <form class="ab" id="ab" novalidate>
+          <label class="uf" for="ab-pn"><b>Pronouns <span class="ab-opt">(optional, shown next to your name)</span></b><input id="ab-pn" maxlength="40" autocomplete="off" placeholder="e.g. she/her, he/him, they/them"></label>
           <label class="uf" for="ab-co"><b>Where do you work?</b><input id="ab-co" autocomplete="organization" placeholder="Company name"></label>
           <label class="uf" for="ab-pf"><b>Portfolio link</b><input id="ab-pf" required type="url" inputmode="url" autocomplete="url" placeholder="e.g. yourname.com or dribbble.com/yourname"></label>
           <fieldset class="uf ab-seg"><legend><b>Do you design for businesses or consumers?</b></legend>
@@ -1715,7 +1717,7 @@ window.__setAcct=a=>{
   // Signed in for real: what they already told the Welcome page and picked in the gallery comes from their account.
   if(a.state) whalesApi.networkMe().then(m=>{
     if(window.__acct!==a)return;
-    if(m.about) setAbout({saved:true,company:m.about.company,portfolio:m.about.portfolio,market:m.about.market,yoe:m.about.yoe,style:m.about.style});
+    if(m.about) setAbout({saved:true,pronouns:m.about.pronouns||"",company:m.about.company,portfolio:m.about.portfolio,market:m.about.market,yoe:m.about.yoe,style:m.about.style});
     if(m.other_email) setWork({email:m.other_email.email,answer:m.other_email.answer});
     if(window.__gSel) window.__gSel(m.team_ids&&m.team_ids.length?m.team_ids:(m.selected_designer_id?[m.selected_designer_id]:[]), m.selected_designer_id||null);
     if(window.__abFill) window.__abFill(); render();
@@ -1765,7 +1767,7 @@ document.getElementById("wk-done").onclick=()=>finish({email:inp.value.trim(),an
 }
 {
 const f=document.getElementById("ab"), val=n=>(f.querySelector('input[name="'+n+'"]:checked')||{}).value||"";
-const fill=()=>{const r=aboutRec()||{};document.getElementById("ab-co").value=r.company||"";document.getElementById("ab-pf").value=r.portfolio||"";document.getElementById("ab-style").value=r.style||"";
+const fill=()=>{const r=aboutRec()||{};document.getElementById("ab-pn").value=r.pronouns||"";document.getElementById("ab-co").value=r.company||"";document.getElementById("ab-pf").value=r.portfolio||"";document.getElementById("ab-style").value=r.style||"";
   f.querySelectorAll('input[type=radio]').forEach(i=>i.checked=(i.name==="ab-mk"&&i.value===r.market)||(i.name==="ab-yoe"&&i.value===r.yoe));};
 window.__abFill=fill; fill();
 f.onsubmit=e=>{e.preventDefault();
@@ -1773,7 +1775,7 @@ f.onsubmit=e=>{e.preventDefault();
   if(miss.length){err.textContent="Please add "+miss.map(m=>m[1]).join(", ").replace(/, ([^,]*)$/," and $1")+".";err.hidden=false;
     const t=miss[0][2];(t.startsWith("input")?f.querySelector(t):document.getElementById(t)).focus();return;}
   err.hidden=true;
-  const rec={saved:true,company:document.getElementById("ab-co").value.trim(),portfolio:document.getElementById("ab-pf").value.trim(),market:val("ab-mk"),yoe:val("ab-yoe"),style:document.getElementById("ab-style").value.trim()};
+  const rec={saved:true,pronouns:document.getElementById("ab-pn").value.trim(),company:document.getElementById("ab-co").value.trim(),portfolio:document.getElementById("ab-pf").value.trim(),market:val("ab-mk"),yoe:val("ab-yoe"),style:document.getElementById("ab-style").value.trim()};
   const done=r=>{setAbout(r);opened.delete("about");render();if(cur==="live"&&window.__gLoad)window.__gLoad();};
   if(cur!=="live")return done(rec);
   const btn=f.querySelector('button[type="submit"]'); btn.disabled=true; btn.textContent="Saving…";
@@ -2267,9 +2269,11 @@ function mock(d) {
 const art=(d)=>d.img?`<img src="${d.img}" alt="">`:mock(d);
 const esc=(t)=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LI_ICON=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>`;
+// Their pronouns, next to their name, when they gave them.
+const pron=(d)=>d.about&&d.about.pn?`<span class="g-pn">${esc(d.about.pn)}</span>`:"";
 const li=(d)=>!d.linkedin?"":`<a class="g-li" href="${esc(d.linkedin)}" target="_blank" rel="noopener" aria-label="${esc(d.name)} on LinkedIn">${LI_ICON}</a>`;
 // About the designer, from their onboarding answers. Any field may be blank.
-const MK={B2B:"Designs for businesses",B2C:"Designs for consumers",Both:"Designs for businesses and consumers"};
+const MK={B2B:"B2B",B2C:"B2C",Both:"B2B and B2C"};
 const pfUrl=(u)=>{u=String(u||"").trim(); if(!u)return ""; if(!/^https?:\/\//i.test(u))u="https://"+u; return /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(u)?u:"";};
 // A former employer ("ex-DoorDash") reads as itself, not "Works at ex-DoorDash".
 const facts=(d)=>{const a=d.about||{}; return [a.co&&(/^ex-/i.test(a.co)?"Ex-"+a.co.slice(3):"Works at "+a.co), MK[a.mk], a.yoe&&a.yoe+" years designing"].filter(Boolean);};
@@ -2298,7 +2302,7 @@ const n=designs.length, slots=n<3?designs.map((_,i)=>i):Array.from({length:Math.
 items=slots.map((i,k)=>{
   const d=designs[i];
   const el=document.createElement("div"); el.className="g-item"; el.dataset.di=i;
-  el.innerHTML=`<div class="g-slab"><button type="button" class="g-card" aria-label="Open ${esc(d.title)} by ${esc(d.name)}">${art(d)}<span class="g-sheen"></span></button></div><div class="g-cap"><div class="g-capn"><span>${esc(d.name)}</span>${li(d)}</div>${short(d)?`<p class="g-capf">${esc(short(d))}</p>`:""}<button type="button" class="g-pick" aria-pressed="false">Add to my team</button></div>`;
+  el.innerHTML=`<div class="g-slab"><button type="button" class="g-card" aria-label="Open ${esc(d.title)} by ${esc(d.name)}">${art(d)}<span class="g-sheen"></span></button></div><div class="g-cap"><div class="g-capn"><span>${esc(d.name)}</span>${pron(d)}${li(d)}</div>${short(d)?`<p class="g-capf">${esc(short(d))}</p>`:""}<button type="button" class="g-pick" aria-pressed="false">Add to my team</button></div>`;
   const slab=el.querySelector(".g-slab"), card=el.querySelector(".g-card");
   el.addEventListener("mouseenter",()=>hovering=true); el.addEventListener("mouseleave",()=>hovering=false);
   el.addEventListener("focusin",()=>hovering=true); el.addEventListener("focusout",()=>hovering=false);
@@ -2352,7 +2356,7 @@ designs.forEach((d,i)=>{
   const row=document.createElement("li");
   row.innerHTML=`<div class="g-row"><div class="g-tcol"><button type="button" class="g-thumb" aria-label="Open ${esc(d.title)} by ${esc(d.name)}">${art(d)}</button>
     <button type="button" class="g-open">Open</button></div>
-    <div><h3><span>${esc(d.name)}</span>${li(d)}</h3>${about(d)}</div>
+    <div><h3><span>${esc(d.name)}</span>${pron(d)}${li(d)}</h3>${about(d)}</div>
     <div class="g-lrow"><label class="g-check"><input type="checkbox" class="g-cb" data-id="${esc(d.id)}"><span>Add to my team</span></label><button type="button" class="g-mklead" data-id="${esc(d.id)}" hidden>Make them the lead</button></div></div>`;
   const thumb=row.querySelector(".g-thumb");
   thumb.onclick=()=>openModal(i,thumb); row.querySelector(".g-open").onclick=()=>openModal(i,thumb);
@@ -2453,7 +2457,7 @@ window.__gLoad=async()=>{
     const ds=await whalesApi.designers();
     const isF=(d,f)=>d.featured?d.featured===f.key:f.name.toLowerCase()===String(d.name||"").trim().toLowerCase();
     const real=ds.map((d,i)=>{const f=FEATURED.find(x=>isF(d,x));
-      const mine=d.about?{co:d.about.company, pf:d.about.portfolio, mk:d.about.market, yoe:d.about.yoe, style:d.about.style}:null;
+      const mine=d.about?{pn:d.about.pronouns, co:d.about.company, pf:d.about.portfolio, mk:d.about.market, yoe:d.about.yoe, style:d.about.style}:null;
       if(!f) return {id:d.user_id, name:d.name, linkedin:"", title:"Designer Portfolio", ...ART[i%ART.length], pending:!mine, about:mine};
       // A featured designer who signed up: what they answer in "Tell us about yourself" replaces what we pre-filled,
       // field by field, as soon as they save it (and again whenever they change it). Never "coming soon"; the cover stays ours.
@@ -2474,7 +2478,7 @@ function openModal(i,src){
   modalIdx=i; syncSel();
   const d=designs[i]; current=src; lastFocus=document.activeElement; paused=true;
   frameEl.innerHTML=art(d);
-  document.getElementById("g-modal-title").innerHTML=`<span>${esc(d.name)}</span>${li(d)}`;
+  document.getElementById("g-modal-title").innerHTML=`<span>${esc(d.name)}</span>${pron(d)}${li(d)}`;
   document.getElementById("g-mabout").innerHTML=about(d);
   modal.classList.add("open"); frameEl.style.setProperty("--s",frameEl.offsetWidth/440);
   requestAnimationFrame(()=>modal.classList.add("shown")); closeBtn.focus({preventScroll:true});
