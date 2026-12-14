@@ -6,12 +6,13 @@
 //   GET  /api/onboarding/state       (Bearer) -> { connect, upload, sessions }
 //   POST /api/design-network/accept  (Bearer) {terms_accepted} -> { accepted_at, new_account }
 //   POST /api/design-network/accept  also returns { slack }: where they are in the experiment's Slack channel
-//   GET  /api/design-network/me      (Bearer) -> { accepted_at | null, about, other_email, selected_designer_id, slack }
+//   GET  /api/design-network/me      (Bearer) -> { accepted_at | null, about, other_email, selected_designer_id, team_ids, slack }
 //   POST /api/design-network/slack-email (Bearer) {email} -> same as /me
 //   PUT  /api/design-network/about   (Bearer) { company, portfolio, market, yoe, style } -> about
 //   PUT  /api/design-network/other-email (Bearer) { answer: "same"|"work", email } ; DELETE to ask again
 //   GET  /api/design-network/designers (Bearer) -> [{ user_id, name, about, has_layer }]   the gallery
-//   PUT  /api/design-network/selection (Bearer) { designer_user_id | null }               one layer at a time
+//   PUT  /api/design-network/selection (Bearer) { designer_user_id | null }               the team's lead
+//   PUT  /api/design-network/team     (Bearer) { designer_user_ids } -> { designer_user_ids, lead_id }   their team
 //   GET  /api/agent-pairings/command (Bearer) -> { install_command }
 //   POST /api/intake/helper/token    (Bearer) -> { token, email }   chat helper upload token, 24h
 //   GET  /api/intake/assets          (Bearer) -> [{ id, product, filename, asset_type, source, source_url, status, status_reason, created_at }]
@@ -172,6 +173,10 @@
     selectDesigner: (id) => request("/api/design-network/selection", {
       auth: true, method: "PUT", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ designer_user_id: id }),
+    }),
+    setTeam: (ids) => request("/api/design-network/team", {
+      auth: true, method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ designer_user_ids: ids }),
     }),
     acceptExperiment,
     me: () => request("/api/auth/me", { auth: true }),
