@@ -14,6 +14,9 @@
 //   PUT  /api/design-network/selection (Bearer) { designer_user_id | null }               the team's lead
 //   PUT  /api/design-network/team     (Bearer) { designer_user_ids } -> { designer_user_ids, lead_id }   their team
 //   GET  /api/design-network/leaderboard (Bearer) -> { as_of, layers: [{ user_id, name, calls, previous, callers }], recent: [{ user_id, kind, at }] }
+//   GET  /api/design-network/overview (Bearer) -> { layer: "ready"|"drafting", summary: { text, edited, needs_edit } | null, products: [{ id, name, goal }] }
+//   PUT  /api/design-network/overview/summary (Bearer) { text } -> summary     their words become beliefs of theirs
+//   PUT  /api/design-network/overview/products/:id (Bearer) { goal } -> { id, name, goal }
 //   GET  /api/agent-pairings/command (Bearer) -> { install_command }
 //   POST /api/intake/helper/token    (Bearer) -> { token, email }   chat helper upload token, 24h
 //   GET  /api/intake/assets          (Bearer) -> [{ id, product, filename, asset_type, source, source_url, status, status_reason, created_at }]
@@ -180,6 +183,14 @@
     setTeam: (ids) => request("/api/design-network/team", {
       auth: true, method: "PUT", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ designer_user_ids: ids }),
+    }),
+    // Step 4's short overview of their layer: its summary and their products' goals, each editable.
+    overview: () => request("/api/design-network/overview", { auth: true }),
+    setSummary: (text) => request("/api/design-network/overview/summary", {
+      auth: true, method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }),
+    }),
+    setProductGoal: (id, goal) => request("/api/design-network/overview/products/" + encodeURIComponent(id), {
+      auth: true, method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ goal }),
     }),
     acceptExperiment,
     me: () => request("/api/auth/me", { auth: true }),
