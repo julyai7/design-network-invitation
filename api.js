@@ -32,9 +32,11 @@
     }
     const res = await fetch(base() + path, { ...init, headers });
     if (!res.ok) {
-      let detail = "";
-      try { const b = await res.json(); detail = (b.detail && (b.detail.message || b.detail)) || ""; } catch (e) {}
-      throw Object.assign(new Error(typeof detail === "string" && detail ? detail : path + " → HTTP " + res.status), { status: res.status });
+      let detail = "", body = null;
+      try { body = await res.json(); detail = (body.detail && (body.detail.message || body.detail)) || ""; } catch (e) {}
+      // `detail` keeps the backend's whole answer, e.g. a 409's possible_duplicates.
+      throw Object.assign(new Error(typeof detail === "string" && detail ? detail : path + " → HTTP " + res.status),
+        { status: res.status, detail: body && body.detail });
     }
     return res.json();
   }
@@ -189,15 +191,19 @@
       return res.blob();
     },
     helperToken: () => request("/api/intake/helper/token", { auth: true, method: "POST" }),
-    uploadFile(file, product) {
+    // `choice` answers a 409 about a name close to one of their products: {same_as: "<their product>"} or
+    // {new_product: true}.
+    uploadFile(file, product, choice = {}) {
       const fd = new FormData(); fd.append("file", file); if (product) fd.append("product", product);
+      if (choice.same_as) fd.append("same_as", choice.same_as);
+      if (choice.new_product) fd.append("new_product", "true");
       return request("/api/intake/assets", { auth: true, method: "POST", body: fd });
     },
-    importLink(kind, url, product) {
+    importLink(kind, url, product, choice = {}) {
       if (!/^https?:\/\//i.test(url)) url = "https://" + url;
       return request("/api/intake/assets/import/" + kind, {
         auth: true, method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, product: product || null, same_as: null, new_product: false }),
+        body: JSON.stringify({ url, product: product || null, same_as: choice.same_as || null, new_product: !!choice.new_product }),
       });
     },
     hasToken: () => !!localStorage.getItem(TOKEN_KEY),
