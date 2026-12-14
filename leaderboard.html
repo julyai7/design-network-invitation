@@ -7,6 +7,8 @@
 <!-- Copy of the "Layer Leaderboard" Claude artifact (https://claude.ai/artifact/8TTsYWo9xsF6nqpXAJFozz),
      kept here so the invitation can embed it: claude.ai pages can't be framed by other sites. -->
 <meta name="claude:search" content="A leaderboard mock-up ranking designers' custom AI design layers. Each layer earns a point every time another designer calls it and another point every time content it produced is used. Ranked rows show calls, used outputs and total points with a live activity feed and search, in a black, navy and white layout.">
+<script src="config.js"></script>
+<script src="api.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -84,6 +86,10 @@ aside .lab{margin-bottom:14px;display:block}
 @media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}.lead{grid-template-columns:repeat(2,minmax(0,1fr))}.card.top{grid-column:1/-1}}
 @media(max-width:760px){.head,.row{grid-template-columns:32px minmax(0,1fr) 72px 40px}.head .hb,.head .hc,.head .hu,.row .bw,.row .cc,.row .uu{display:none}.more{padding-left:14px;grid-template-columns:repeat(2,minmax(0,1fr))}input[type=search]{width:100%}.ctrls{width:100%}.ctrls .sw{flex:1}}
 @media(max-width:600px){.lead{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lead .card:not(.top){padding:12px}.lead .big{font-size:22px}.row{padding:12px 6px}.head{padding:0 6px 10px}}
+/* Live: calls are the only thing counted so far (no "output used" signal yet), so the used parts are hidden. */
+.calls-only .rule.used,.calls-only .hc,.calls-only .cc,.calls-only .hu,.calls-only .uu,.calls-only .bar .u{display:none}
+.calls-only .head,.calls-only .row{grid-template-columns:40px minmax(0,2.1fr) minmax(0,1fr) 76px 40px}
+@media(max-width:760px){.calls-only .head,.calls-only .row{grid-template-columns:32px minmax(0,1fr) 72px 40px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -92,7 +98,7 @@ aside .lab{margin-bottom:14px;display:block}
   <header>
     <div>
       <h1>Design Intelligence Leaderboard</h1>
-      <p class="sub"><span class="rule"><i class="key" style="background:var(--calls)"></i>1 point per call</span><span class="rule"><i class="key" style="background:var(--used)"></i>1 point per output used</span></p>
+      <p class="sub"><span class="rule"><i class="key" style="background:var(--calls)"></i>1 point per call</span><span class="rule used"><i class="key" style="background:var(--used)"></i>1 point per output used</span></p>
     </div>
     <div class="ctrls">
       <div class="sw"><input type="search" id="q" placeholder="Search layers" aria-label="Search layers or designers"></div>
@@ -103,14 +109,14 @@ aside .lab{margin-bottom:14px;display:block}
 
   <div class="main">
     <section aria-label="Rankings">
-      <div class="head"><span>#</span><span>Layer</span><span class="hb">Calls and used</span><span class="n hc">Calls</span><span class="n hu">Used</span><span class="n">Points</span><span class="n">±</span></div>
+      <div class="head"><span>#</span><span>Layer</span><span class="hb">Calls and used</span><span class="n hc">Calls</span><span class="n hu">Used</span><span class="n hp">Points</span><span class="n">±</span></div>
       <div class="list" id="list"></div>
-      <p class="note">Sample data for the mock-up. Select a layer to see its use rate and top callers.</p>
+      <p class="note" id="note">Sample data for the mock-up. Select a layer to see its use rate and top callers.</p>
     </section>
     <aside>
       <div class="card">
         <h2>Live activity</h2>
-        <span class="lab">Every call and every used output, as it lands</span>
+        <span class="lab" id="feed-lab">Every call and every used output, as it lands</span>
         <ul class="feed" id="feed"></ul>
       </div>
     </aside>
@@ -119,7 +125,9 @@ aside .lab{margin-bottom:14px;display:block}
 
 <script>
 {
-const L=[
+// ?preview: the mock-up's sample layers, ticking. Otherwise the real board from GET /api/design-network/leaderboard.
+const PREVIEW=new URLSearchParams(location.search).has('preview');
+const SAMPLE=[
  {id:'qe',n:'Quiet Editorial',d:'Mira Okafor',h:16,w:[412,171],m:[1688,702],a:[14210,6120],r:1},
  {id:'dd',n:'Dense Dashboards',d:'Jonah Reyes',h:212,w:[455,98],m:[1902,431],a:[13050,3720],r:-1},
  {id:'ss',n:'Soft Systems',d:'Priya Natarajan',h:280,w:[301,142],m:[1310,590],a:[10880,4960],r:2},
@@ -131,6 +139,7 @@ const L=[
  {id:'mc',n:'Mobile Checkout',d:'Omar Haddad',h:200,w:[150,52],m:[688,240],a:[5210,1840],r:-1},
  {id:'pe',n:'Playful Empty States',d:'Zoe Park',h:320,w:[121,47],m:[540,205],a:[3960,1580],r:-3}
 ];
+const L=PREVIEW?SAMPLE:[];
 const P={week:'w',month:'m',all:'a'},PN={week:'this week',month:'this month',all:'all time'};
 const st={p:'week',q:'',open:null,live:true};
 const $=id=>document.getElementById(id);
@@ -138,39 +147,43 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmt=n=>n.toLocaleString('en-US');
 const ini=s=>s.split(' ').map(w=>w[0]).join('').slice(0,2);
 const pts=l=>{const v=l[P[st.p]];return v[0]+v[1]};
-const ranked=()=>[...L].sort((a,b)=>pts(b)-pts(a));
+const ranked=()=>[...L].sort((a,b)=>pts(b)-pts(a)||a.n.localeCompare(b.n));
 const others=id=>L.filter(x=>x.id!==id);
 function callers(l){let s=l.h*97+7;const o=others(l.id),out=[];while(out.length<3){s=s*16807%2147483647;const c=o[s%o.length];if(!out.includes(c))out.push(c)}return out}
 
 function lead(r){
+  if(!r.length){$('lead').innerHTML='';return;}
   const t=r[0],tv=t[P[st.p]];let c=0,u=0;L.forEach(l=>{const v=l[P[st.p]];c+=v[0];u+=v[1]});
   $('lead').innerHTML=`
-  <div class="card top"><div class="av" style="background:#ffffff;color:#1b2b52">${esc(ini(t.d))}</div><div class="who"><div class="lab">Top layer ${PN[st.p]}</div><div class="nm">${esc(t.n)}</div><div class="ds">${esc(t.d)}</div></div><div class="big">${fmt(tv[0]+tv[1])}</div></div>
+  <div class="card top"><div class="av" style="background:#ffffff;color:#1b2b52">${esc(ini(t.d))}</div><div class="who"><div class="lab">Top layer ${PN[st.p]}</div><div class="nm">${esc(t.n)}</div><div class="ds">${esc(t.sub||t.d)}</div></div><div class="big">${fmt(tv[0]+tv[1])}</div></div>
   <div class="card"><div class="lab">Calls</div><div class="big">${fmt(c)}</div></div>
-  <div class="card"><div class="lab">Outputs used</div><div class="big">${fmt(u)}</div></div>`;
+  ${PREVIEW?`<div class="card"><div class="lab">Outputs used</div><div class="big">${fmt(u)}</div></div>`:`<div class="card"><div class="lab">Layers</div><div class="big">${fmt(L.length)}</div></div>`}`;
 }
 
 function render(flashId){
   const before={};document.querySelectorAll('.item').forEach(e=>before[e.dataset.id]=e.getBoundingClientRect().top);
-  const r=ranked(),max=pts(r[0]),q=st.q.toLowerCase();
+  const r=ranked(),max=Math.max(1,r.length?pts(r[0]):0),q=st.q.toLowerCase();
   lead(r);
   const rows=r.map((l,i)=>({l,i})).filter(({l})=>!q||(l.n+' '+l.d).toLowerCase().includes(q));
   $('list').innerHTML=rows.length?rows.map(({l,i})=>{
-    const v=l[P[st.p]],p=v[0]+v[1],ch=st.p==='all'?0:l.r,cs=callers(l);
+    const v=l[P[st.p]],p=v[0]+v[1],ch=st.p==='all'?0:(PREVIEW?l.r:(l.moved||{})[st.p]||0),cs=PREVIEW?callers(l):[];
     const chg=ch>0?`<span class="chg up">↑${ch}</span>`:ch<0?`<span class="chg dn">↓${-ch}</span>`:`<span class="chg eq">–</span>`;
     return `<div class="item${st.open===l.id?' open':''}${flashId===l.id?' flash':''}" data-id="${l.id}">
       <div class="row" tabindex="0" role="button" aria-expanded="${st.open===l.id}">
         <span class="rank">${i+1}</span>
-        <div class="lay"><div class="av" style="background:var(--navy)">${esc(ini(l.d))}</div><div><b>${esc(l.n)}</b><span>${esc(l.d)}</span></div></div>
-        <div class="bw"><div class="bar" style="width:${(p/max*100).toFixed(1)}%"><i class="c" style="width:${(v[0]/p*100).toFixed(1)}%"></i><i class="u" style="width:${(v[1]/p*100).toFixed(1)}%"></i></div></div>
+        <div class="lay"><div class="av" style="background:var(--navy)">${esc(ini(l.d))}</div><div><b>${esc(l.n)}</b><span>${esc(l.sub||l.d)}</span></div></div>
+        <div class="bw"><div class="bar" style="width:${(p/max*100).toFixed(1)}%"><i class="c" style="width:${(p?v[0]/p*100:0).toFixed(1)}%"></i><i class="u" style="width:${(p?v[1]/p*100:0).toFixed(1)}%"></i></div></div>
         <span class="n cc">${fmt(v[0])}</span><span class="n uu">${fmt(v[1])}</span>
         <span class="n pts">${fmt(p)}</span>${chg}
       </div>
-      <div class="more">
+      <div class="more">${!PREVIEW?`
+        <div><div class="lab">Calls ${PN[st.p]}</div><div class="v">${fmt(v[0])}</div></div>
+        <div><div class="lab">Called by</div><div class="v">${fmt(l.callers[st.p])} ${l.callers[st.p]===1?'person':'people'}</div></div>
+        <div><div class="lab">All time</div><div class="v">${fmt(l.a[0])} calls</div></div>`:`
         <div><div class="lab">Use rate</div><div class="v">${Math.round(v[1]/v[0]*100)}% of calls used</div></div>
         <div><div class="lab">Points ${PN[st.p]}</div><div class="v">${fmt(v[0])} calls + ${fmt(v[1])} used</div></div>
-        <div><div class="lab">Top callers</div><div class="v">${cs.map(c=>esc(c.d.split(' ')[0])).join(', ')}</div></div>
-      </div></div>`}).join(''):`<div class="empty">No layers match “${esc(st.q)}”.</div>`;
+        <div><div class="lab">Top callers</div><div class="v">${cs.map(c=>esc(c.d.split(' ')[0])).join(', ')}</div></div>`}
+      </div></div>`}).join(''):`<div class="empty">${L.length?`No layers match “${esc(st.q)}”.`:esc(st.empty||'No layers on the board yet.')}</div>`;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   document.querySelectorAll('.item').forEach(e=>{
     const b=before[e.dataset.id];if(b==null)return;const dy=b-e.getBoundingClientRect().top;if(!dy)return;
@@ -179,14 +192,14 @@ function render(flashId){
   });
 }
 
-const ago=s=>s<5?'now':s<60?s+'s':Math.floor(s/60)+'m';
+const ago=s=>s<5?'now':s<60?s+'s':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d';
 const feed=[];
 function addEvent(l,kind,by,t,isNew){
   feed.unshift({l,kind,by,t,isNew});if(feed.length>9)feed.pop();
 }
 function drawFeed(){
   const now=Date.now();
-  $('feed').innerHTML=feed.map(e=>`<li class="${e.isNew?'new':''}"><span class="tag ${e.kind}">+1 ${e.kind==='call'?'call':'used'}</span><span>${e.kind==='call'?`${esc(e.by.d.split(' ')[0])} called <b>${esc(e.l.n)}</b>`:`${esc(e.by.d.split(' ')[0])} used output from <b>${esc(e.l.n)}</b>`}</span><time>${ago(Math.round((now-e.t)/1000))}</time></li>`).join('');
+  $('feed').innerHTML=feed.length?feed.map(e=>`<li class="${e.isNew?'new':''}"><span class="tag ${e.kind}">+1 ${e.kind==='call'?'call':'used'}</span><span>${e.text?e.text:e.kind==='call'?`${esc(e.by.d.split(' ')[0])} called <b>${esc(e.l.n)}</b>`:`${esc(e.by.d.split(' ')[0])} used output from <b>${esc(e.l.n)}</b>`}</span><time>${ago(Math.round((now-e.t)/1000))}</time></li>`).join(''):'<li><span></span><span>No calls yet.</span><span></span></li>';
   feed.forEach(e=>e.isNew=false);
 }
 let seed=42;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -197,10 +210,10 @@ function event(live){
   return {l,kind,by};
 }
 const t0=Date.now();
-for(let i=8;i>=0;i--){const e=event(false);addEvent(e.l,e.kind,e.by,t0-(i*37+12)*1000,false)}
+if(PREVIEW) for(let i=8;i>=0;i--){const e=event(false);addEvent(e.l,e.kind,e.by,t0-(i*37+12)*1000,false)}
 
 function tick(){
-  if(!st.live)return;
+  if(!st.live||!PREVIEW)return;
   const e=event(true);
   addEvent(e.l,e.kind,e.by,Date.now(),true);render(e.l.id);drawFeed();
 }
@@ -211,7 +224,35 @@ $('q').addEventListener('input',ev=>{st.q=ev.target.value.trim();render()});
 const toggle=ev=>{const it=ev.target.closest('.item');if(!it)return;st.open=st.open===it.dataset.id?null:it.dataset.id;render()};
 $('list').addEventListener('click',toggle);
 $('list').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(ev)}});
-render();drawFeed();
+// The real board. Rank change compares this window's rank with the window before's (layers called then only).
+const rankOf=(rows,key)=>{const out={};rows.filter(x=>x[key]>0).sort((a,b)=>b[key]-a[key]).forEach((x,i)=>out[x.id]=i+1);return out;};
+async function load(){
+  try{
+    const b=await whalesApi.leaderboard();
+    const rows=b.layers.map(x=>({id:x.user_id,n:x.name,d:x.name,callers:x.callers,
+      sub:x.callers.all?`called by ${fmt(x.callers.all)} ${x.callers.all===1?'person':'people'}`:'no calls yet',
+      w:[x.calls.week,0],m:[x.calls.month,0],a:[x.calls.all,0],pw:x.previous.week,pm:x.previous.month,cw:x.calls.week,cm:x.calls.month}));
+    const moved={};[['week','pw','cw'],['month','pm','cm']].forEach(([p,prev,now])=>{const was=rankOf(rows,prev),is=rankOf(rows,now);
+      rows.forEach(x=>{(moved[x.id]=moved[x.id]||{})[p]=was[x.id]&&is[x.id]?was[x.id]-is[x.id]:0;});});
+    rows.forEach(x=>x.moved=moved[x.id]);
+    L.splice(0,L.length,...rows);
+    const byId=Object.fromEntries(rows.map(x=>[x.id,x]));
+    feed.length=0;
+    b.recent.forEach(c=>{const l=byId[c.user_id];if(!l)return;
+      feed.push({l,kind:'call',t:Date.parse(c.at),isNew:false,text:c.kind==='move'?`A move from <b>${esc(l.n)}</b>'s layer fired`:`<b>${esc(l.n)}</b>'s layer was called`});});
+    st.empty='';
+  }catch(e){
+    st.empty=e.status===401?'Sign in on the invitation to see the leaderboard.':e.status===403?'Accept the invitation to see the leaderboard.':"Couldn't load the leaderboard. Try again in a minute.";
+  }
+  render();drawFeed();
+}
+if(PREVIEW){render();drawFeed();}
+else{
+  document.body.classList.add('calls-only');
+  document.querySelector('.head .hb').textContent='Calls this week';$('feed-lab').textContent='Every call, newest first. Never who called.';document.querySelector('.head .hp').textContent='Calls';
+  $('note').textContent='A call is another designer consulting a layer, running Autopilot in its way, or one of its moves firing in their session. Select a layer for more.';
+  load();setInterval(load,30000);
+}
 }
 </script>
 </body>
