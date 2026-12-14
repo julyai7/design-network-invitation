@@ -563,7 +563,9 @@ html.vt-sheet{view-transition-name:sheet}
 #p-layer{padding-bottom:72px}
 .wstep:not(.cur) .wh{cursor:pointer}
 .wh:focus-visible{outline:3px solid var(--mustard);outline-offset:3px;border-radius:var(--sketch)}
-.howto{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:var(--fs-md)}
+.facts a{color:inherit;text-decoration-color:var(--coral);text-decoration-thickness:2px;text-underline-offset:3px}
+.uf .opt{font-weight:400;color:var(--sub)}
+.howto{margin:0;padding:0 0 0 1.3em;list-style:decimal;display:flex;flex-direction:column;gap:8px;font-size:var(--fs-md)}
 .term{display:flex;flex-direction:column;gap:8px}
 .term .tc{margin:0;font:var(--fs-xs)/1.4 ui-monospace,Menlo,monospace;color:var(--faint-ink)}
 .up{display:flex;flex-direction:column;gap:12px}
@@ -1004,7 +1006,7 @@ h3.need{font:400 var(--fs-2xl)/1.15 var(--display);margin:0}
 </g>
 </svg></figure>
   <p class="verdict" data-beat>We don't think so. The tools got fast, and the <span class="hl">opinions went quiet.</span></p>
-  <div class="turn" data-beat aria-hidden="true"><svg width="70" height="90" viewBox="0 0 70 90" overflow="visible"><path d="M35 4 C20 26, 52 44, 33 80" fill="none" stroke="var(--coral)" stroke-width="4" stroke-linecap="round" filter="url(#crayon)"/><path d="M22 68 L33 82 L45 70" fill="none" stroke="var(--coral)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#crayon-sm)"/></svg><span class="hand">so we're bringing them back</span></div>
+  <div class="turn" data-beat aria-hidden="true"><svg width="70" height="90" viewBox="0 0 70 90" overflow="visible"><path d="M35 4 C20 26, 52 44, 33 80" fill="none" stroke="var(--coral)" stroke-width="4" stroke-linecap="round" filter="url(#crayon)"/><path d="M22 68 L33 82 L45 70" fill="none" stroke="var(--coral)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#crayon-sm)"/></svg></div>
   <div data-beat style="display:flex;flex-direction:column;gap:14px">
     <p class="eyebrow">the solution</p>
     <h2>Bring the <span class="hl">unique minds</span> back.<span class="h2b">Argue with them. Elevate your design.</span></h2>
@@ -1046,8 +1048,8 @@ h3.need{font:400 var(--fs-2xl)/1.15 var(--display);margin:0}
       <div data-beat><h4>What we ask</h4>
         <ul class="facts"><li><b>30 min</b> setup</li><li><b>3+</b> sessions in <b>7</b> days</li><li>a short note after each</li></ul></div>
       <div><div data-beat><h4>What you get</h4>
-        <ul class="facts"><li><b>$50</b> for taking part</li><li><b>$200</b> to the most-called layer</li><li>your work in the gallery</li></ul></div>
-        <p class="show" data-beat><b>The designs you create using whales will be showcased in a virtual gallery with <a href="https://designmeetup.info/" target="_blank" rel="noopener">Design Meetup</a> in Jan 2027.</b></p></div>
+        <ul class="facts"><li><b>$50</b> for taking part</li><li><b>$200</b> to the most-called layer</li><li>your work in the <a href="https://designmeetup.info/" target="_blank" rel="noopener">Design Meetup</a> gallery, Jan 2027</li></ul></div>
+        </div>
     </div>
   </section>
 
@@ -1064,11 +1066,11 @@ h3.need{font:400 var(--fs-2xl)/1.15 var(--display);margin:0}
     </div>
     <div class="dcol no">
       <h3><span class="dm">&#10005;</span>What they never get</h3>
-      <ul><li>Your files and screens</li><li>Your session text</li><li>Client and product names, and specific product details <i>only generalized patterns are shared</i></li><li>Any download of your layer</li></ul>
+      <ul><li>Your files and screens</li><li>Your session text</li><li>Client and product names, and specific product details</li><li>Any download of your layer</li></ul>
     </div>
   </div>
   <div class="dctl">
-    <div><b>See it, control it</b><span>Review what your layer learned. Delete or edit any part, or all of it, any time.</span></div>
+    <div><b>See it, control it</b><span>Review, edit or delete what your layer learned, any time.</span></div>
     <div><b>Runs 12/14 – 12/20</b><span>Others lose access when the experiment ends, unless you choose to stay.</span></div>
   </div>
   <label class="agree"><input type="checkbox" id="agree"><span>I've read and agree to the <a href="https://app.notion.com/p/July-AI-Design-Intelligence-Network-Terms-432c6fc4dec28157a0d0d4ff33ef5408" target="_blank" rel="noopener">experiment terms ↗</a></span></label>
@@ -1119,12 +1121,12 @@ h3.need{font:400 var(--fs-2xl)/1.15 var(--display);margin:0}
       <div class="wh" role="button" tabindex="0" aria-expanded="false"><span class="n">2</span><div><h3>Connect Claude Code</h3><p class="ev" data-ev></p></div><span class="cue" data-cue></span></div>
       <div class="wb" data-body="none">
         <ol class="howto">
-          <li><b>Step 1.</b> Copy the terminal command below.</li>
-          <li><b>Step 2.</b> Paste it in your terminal and press Enter.</li>
-          <li><b>Step 3.</b> Start a new Claude Code session to load your whales profile.</li>
+          <li>Copy the terminal command below.</li>
+          <li>Paste it in your terminal and press Enter.</li>
+          <li>Start a new Claude Code session to load your whales profile.</li>
         </ol>
-        <div class="term"><p class="tc"># Supported in Claude Code and Cursor</p>
-          <div class="cmd"><code data-install>curl -fsSL https://whales.gojuly.ai/install.sh | bash</code><button type="button" class="copy2">Copy</button></div></div>
+        <div class="term"><div class="cmd"><code data-install>curl -fsSL https://whales.gojuly.ai/install.sh | bash</code><button type="button" class="copy2">Copy</button></div></div>
+        <p class="small">Works in Claude Code and Cursor.</p>
         <div class="status" role="status"><span class="pulse"></span><span>Waiting for your first Claude Code session…</span></div>
         <div><button type="button" class="btn ghost sm" id="cx-manual">Mark as connected</button></div>
       </div>
@@ -1163,9 +1165,9 @@ h3.need{font:400 var(--fs-2xl)/1.15 var(--display);margin:0}
           <div class="subbody">
         <div class="wk" id="wk-steps">
           <ol class="howto">
-            <li><b>Step 1.</b> On the computer where you use Claude Code with <b data-work></b>, paste the command below in your terminal and press Enter.</li>
-            <li><b>Step 2.</b> A browser window opens with a code. Sign in to whales as <b data-email></b> and approve it, so those sessions join this account.</li>
-            <li><b>Step 3.</b> Start a new Claude Code session there.</li>
+            <li>On the computer where you use Claude Code with <b data-work></b>, paste the command below in your terminal and press Enter.</li>
+            <li>A browser window opens with a code. Sign in to whales as <b data-email></b> and approve it, so those sessions join this account.</li>
+            <li>Start a new Claude Code session there.</li>
           </ol>
           <div class="cmd"><code data-install>curl -fsSL https://whales.gojuly.ai/install.sh | bash</code><button type="button" class="copy2">Copy</button></div>
           <div class="wk-btns"><button type="button" class="btn primary sm" id="wk-done">Done</button></div>
@@ -1182,16 +1184,16 @@ h3.need{font:400 var(--fs-2xl)/1.15 var(--display);margin:0}
           <div id="mine-groups"></div>
         </details>
         <div class="up" id="up">
-          <div class="up-h"><h4 id="up-h">Add work you've shipped</h4><p class="small" id="up-intro">Chat exports, screenshots, Figma links and websites.</p></div>
-          <label class="uf"><b>Project / product</b><input id="up-prod" list="up-prods" placeholder="Select or type a name"><datalist id="up-prods"><option value="Payroll"><option value="Time off"></datalist><span class="small">Optional. Groups everything below under one product.</span></label>
-          <div class="ubox"><b>Files</b><p class="small">Chat exports work best. Screenshots and PDFs are welcome too. For Figma, paste a link below: .fig files can't be read. Nothing uploads until you click "Add" below.</p><input type="file" id="up-files" multiple></div>
+          <div class="up-h" hidden><h4 id="up-h">Add more (optional)</h4><p class="small" id="up-intro">Anything you add joins your past work above.</p></div>
+          <label class="uf"><b>Project / product <span class="opt">(optional)</span></b><input id="up-prod" list="up-prods" placeholder="Select or type a name"><datalist id="up-prods"><option value="Payroll"><option value="Time off"></datalist></label>
+          <div class="ubox"><b>Files</b><p class="small">Chat exports work best. For Figma, paste a link instead.</p><input type="file" id="up-files" multiple></div>
           <div class="ubox"><b>Figma link</b><div class="urow"><input id="up-figma" placeholder="figma.com/file/…"><button type="button" class="uadd" data-src="up-figma" data-kind="Figma">Add</button></div></div>
           <div class="ubox"><b>Public website</b><div class="urow"><input id="up-site" placeholder="e.g. ramp.com"><button type="button" class="uadd" data-src="up-site" data-kind="Website">Add</button></div></div>
           <div class="ubox"><b>Connect my chats</b><p class="small">Pulls chat history from Claude Code, Desktop and Cursor into your profile. Runs locally: only scrubbed chat text ever leaves your Mac.</p>
             <ol class="usteps"><li>Open Terminal, paste the command below, press Enter.</li><li>The helper installs to Applications and opens automatically.</li><li>Pick your conversations, then click "Upload to whales".</li></ol>
             <div class="cmd"><code id="helper-cmd">curl -fsSL https://whales.gojuly.ai/install-chat-helper.sh | WHALES_API=https://whales.gojuly.ai WHALES_UPLOAD_TOKEN=•••••• bash</code><button type="button" class="copy2">Copy</button></div>
             <p class="small">Apple Silicon Mac. Uploads go to <span data-upmail>your whales account</span>. The command works for 24 hours.</p></div>
-          <div class="ubox"><b>Staged (<span id="up-n">0</span>)</b><ul class="ulist" id="up-list"></ul><p class="small" id="up-empty">Pick files or add a link above, then submit them together.</p><button type="button" class="btn primary usub" id="up-go" disabled>Add 0 items</button></div>
+          <div class="ubox"><b>Staged (<span id="up-n">0</span>)</b><ul class="ulist" id="up-list"></ul><p class="small" id="up-empty" hidden></p><button type="button" class="btn primary usub" id="up-go" disabled>Add 0 items</button></div>
           <p class="small" id="up-msg" role="status" hidden></p>
         </div>
         <div class="actions" id="up-next" hidden><button type="button" class="btn link" data-open="review">Next: review your design layer<span class="arr" aria-hidden="true">&#8594;</span></button></div>
@@ -1211,10 +1213,10 @@ h3.need{font:400 var(--fs-2xl)/1.15 var(--display);margin:0}
         </div>
       </div>
       <div class="wb" data-body="few">
-        <p style="margin:0;color:var(--sub)">Pending data upload. Come back to view your design intelligence layer's case studies after data upload is done.</p>
+        <p style="margin:0;color:var(--sub)">Ready once your work is in.</p>
         <ul class="sess rd off">
-          <li><span class="row" aria-disabled="true"><span class="t">Alta Redesign</span><span class="m">Coming soon</span></span></li>
-          <li><span class="row" aria-disabled="true"><span class="t">Greenjob Board Redesign</span><span class="m">Coming soon</span></span></li>
+          <li><span class="row" aria-disabled="true"><span class="t">Alta Redesign</span></span></li>
+          <li><span class="row" aria-disabled="true"><span class="t">Greenjob Board Redesign</span></span></li>
         </ul>
       </div>
     </li>
@@ -1250,7 +1252,7 @@ h3.need{font:400 var(--fs-2xl)/1.15 var(--display);margin:0}
   <div class="docgrid">
     <article class="doc paper">
       <p class="meta">Claude Code · 42 min · Dec 3 <span class="example">example data</span></p>
-      <h2>Where should the payroll flow start?</h2>
+      <h2>Payroll setup flow</h2>
       <p class="lead">Your layer took 3 decisions from this session. Mark each one, and comment where it got you wrong.</p>
       <section class="dec" data-d="1">
         <p class="k">decision 1</p>
@@ -1292,8 +1294,8 @@ h3.need{font:400 var(--fs-2xl)/1.15 var(--display);margin:0}
 </section>
 
 <section class="page cfm" id="p-confirmed" hidden>
-  <div class="cfm-head"><p class="eyebrow">all set</p><h2>The onboarding process is complete!</h2>
-    <p class="sub">Use the leaderboard below to view how many times your design layer has been called.</p></div>
+  <div class="cfm-head"><p class="eyebrow">all set</p><h2>Your layer is live.</h2>
+    <p class="sub">See how often it gets called.</p></div>
   <a class="cfm-wrap" href="leaderboard.html" target="_blank" rel="noopener" aria-label="Open the Design Intelligence Leaderboard in a new tab">
     <iframe class="cfm-board" src="leaderboard.html" title="Design Intelligence Leaderboard" loading="lazy" tabindex="-1"></iframe>
     <span class="cfm-ov" aria-hidden="true"><span class="cfm-pill">View the leaderboard in a new tab<span class="arr"> &#8599;</span></span></span>
@@ -1303,7 +1305,7 @@ h3.need{font:400 var(--fs-2xl)/1.15 var(--display);margin:0}
 <section class="page gal" id="p-gallery" hidden>
   <div class="g-head">
     <div><p class="eyebrow">made in the network</p><h2>Designer gallery</h2></div>
-    <p class="small g-note">View the designers participating in this experiment. <span class="g-ask">Then select the designers that resonate with you<button type="button" class="g-why" id="g-why" aria-haspopup="dialog" aria-label="What does it mean to select a designer's layer?" title="What does it mean to select a designer's layer?">?</button>. They become your team: the first one you pick leads your sessions, and whales suggests the others when their work fits what you're doing.</span> <span class="example" data-sample>sample designs</span></p>
+    <p class="small g-note"><span class="g-ask">Pick the designers whose work you like<button type="button" class="g-why" id="g-why" aria-haspopup="dialog" aria-label="What does it mean to select a designer's layer?" title="What does it mean to select a designer's layer?">?</button>. The first one leads your sessions; whales brings in the others when their work fits.</span> <span class="example" data-sample>sample designs</span></p>
     <div class="g-toggle" role="group" aria-label="View">
       <button type="button" id="g-v-gallery" aria-pressed="true">Gallery view</button>
       <button type="button" id="g-v-list" aria-pressed="false">List view</button>
@@ -1590,8 +1592,7 @@ const BUSY=["dispatched","processing"];
 function renderMine(d){
   const box=document.getElementById("mine"), list=d.assets||[];
   box.hidden=!list.length;
-  document.getElementById("up-h").textContent=list.length?"Add more (optional)":"Add work you've shipped";
-  document.getElementById("up-intro").textContent=list.length?"Anything you add joins your past work above.":"Chat exports, screenshots, Figma links and websites.";
+  document.querySelector("#up .up-h").hidden=!list.length;
   document.getElementById("up-next").hidden=!list.length||d.sessions.count>=need(d);
   const prods=[...new Set(list.map(a=>a.product).filter(Boolean))];
   document.getElementById("up-prods").innerHTML="";
@@ -2320,7 +2321,7 @@ function mock(d) {
     editorial: `<div class="col" style="flex:1"><div class="sub" style="margin:0">ESSAY</div><div class="title" style="font-family:Georgia,serif;font-weight:400;font-size:22px">The quiet interface</div>${B("height:6px;margin-top:6px")}${B("height:6px")}${B("height:6px;width:70%")}</div>
            <div style="width:36%;border-radius:10px;background:#103a2c;opacity:.85"></div>`,
   }[d.kind];
-  return `<div class="mock" style="background:${d.bg};color:${d.fg}"><div class="bar"><i></i><i></i><i></i></div><div class="body ph"><span class="ph-t">${d.pending?"Coming soon":"Designer Portfolio"}</span></div></div>`;
+  return `<div class="mock" style="background:${d.bg};color:${d.fg}"><div class="bar"><i></i><i></i><i></i></div><div class="body ph"><span class="ph-t">${d.pending?"coming soon":""}</span></div></div>`;
 }
 
 const art=(d)=>d.img?`<img src="${d.img}" alt="">`:mock(d);
