@@ -107,6 +107,7 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 .wstat [data-wnote]{margin:2px 0 0}
 @media (max-width:560px){.wstat li{grid-template-columns:26px minmax(0,1fr);row-gap:2px}.wstat li [data-wt]{grid-column:2}}
 @media (max-width:560px){.slack{flex-wrap:wrap}.slack-go{width:100%;text-align:center}.wel-head{gap:12px;align-items:center}.postmark{width:92px;height:92px;margin:0}.postmark::after{display:none}.postmark span{font-size:9px}.postmark b{font-size:13px}}
+.uask{margin-top:8px}.uask-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
 .btn.link{border:none;background:none;padding:16px 4px;color:var(--sub);font-weight:500;text-decoration:underline;text-decoration-style:wavy;text-decoration-color:var(--coral);text-underline-offset:5px}
 .btn:focus-visible,.choice:focus-visible,.slot:focus-visible,.seg button:focus-visible,.env-btn:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
 .cursor{position:absolute;display:flex;align-items:flex-start;gap:2px;pointer-events:none;z-index:3}
@@ -1073,23 +1074,23 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
       </div>
       <div class="wb" data-body="done">
         <p class="cxok"><span class="mk" aria-hidden="true">✓</span>Connected as <b data-email></b></p>
-        <dl class="cxd"><dt>Another email</dt><dd data-cx-work>–</dd></dl>
-        <div class="addrow"><button type="button" class="btn ghost sm addmail" id="wk-change"><span aria-hidden="true">+</span>Add another email</button><p class="small addnote">Make sure Whales is connected to the Claude Code account you use the most.</p></div>
+        <dl class="cxd"><dt>Other Claude Code email</dt><dd data-cx-work>–</dd></dl>
+        <div class="addrow"><button type="button" class="btn ghost sm addmail" id="wk-change"><span aria-hidden="true">+</span>Add another Claude Code email</button><p class="small addnote">Also use Claude Code under another email, like a work account? Add it so those sessions count as yours too.</p></div>
         <p class="small" style="margin:0">To reinstall or update, paste this in your terminal, then start a new Claude Code session:</p>
         <div class="cmd"><code data-install>curl -fsSL https://whales.gojuly.ai/install.sh | bash</code><button type="button" class="copy2">Copy</button></div>
       </div>
       <div class="wb" data-body="ask">
         <p class="cxok"><span class="mk" aria-hidden="true">✓</span>Connected as <b data-email></b></p>
         <div class="wk" id="wk-q">
-          <h4>Use Claude Code with another email? (optional)</h4>
-          <p class="small">Make sure you have Whales installed to the Claude Code account you use most often.</p>
-          <div class="wk-btns"><button type="button" class="btn primary sm" id="wk-yes">Yes, add another email</button><button type="button" class="btn sm" id="wk-no">No, skip</button></div>
+          <h4>Do you also use Claude Code under another email? (optional)</h4>
+          <p class="small">Say, a work account. Add it and we'll link it to this whales account, so your sessions there count as yours too. Only you and the July team see it. This has nothing to do with Slack.</p>
+          <div class="wk-btns"><button type="button" class="btn primary sm" id="wk-yes">Yes, add that email</button><button type="button" class="btn sm" id="wk-no">No, just this one</button></div>
         </div>
         <details class="mine subtab" id="wk-sub" hidden>
-          <summary><span class="mine-t">Add another email</span><span class="small" id="wk-sub-sum"></span><span class="chev" aria-hidden="true"></span></summary>
+          <summary><span class="mine-t">Your other Claude Code email</span><span class="small" id="wk-sub-sum"></span><span class="chev" aria-hidden="true"></span></summary>
           <div class="subbody">
         <div class="wk" id="wk-form">
-          <label class="uf" for="wk-email"><b>Other email</b></label>
+          <label class="uf" for="wk-email"><b>Email you use Claude Code with</b></label>
           <div class="urow"><input type="email" id="wk-email" placeholder="you@company.com" autocomplete="email"><button type="button" class="uadd" id="wk-set">Continue</button></div>
           <p class="small" id="wk-err" role="alert" hidden>Enter an email address, like you@company.com.</p>
         </div>
@@ -1159,9 +1160,9 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
   <div class="slack" id="slack" aria-live="polite"><span class="tape" aria-hidden="true"></span>
     <span class="slack-mark" aria-hidden="true">#</span>
     <span class="slack-t"><b data-sh>Your Slack invite is on its way</b><span data-ss>We'll invite you to the experiment's Slack channel within a day. Look for an email from Slack.</span>
-      <button type="button" class="slack-alt" data-alt>Use a different email for Slack?</button>
+      <button type="button" class="slack-alt" data-alt>Send the Slack invite to a different email?</button>
       <form class="slack-form" data-form hidden novalidate>
-        <label class="sr" for="slack-email">Email you use for Slack</label>
+        <label class="sr" for="slack-email">Email to send the Slack invite to</label>
         <input id="slack-email" type="email" autocomplete="email" placeholder="you@studio.com" required>
         <button type="submit">Save</button>
         <span class="slack-err" data-ferr role="alert" hidden></span>
@@ -1267,9 +1268,9 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
   <p class="eyebrow">you've begun</p>
   <h2>Whose POV is most used?</h2>
   <div>
-    <div class="stephead" style="margin-bottom:10px"><h3>Leaderboard</h3><span class="example">example data</span></div>
+    <div class="stephead" style="margin-bottom:10px"><h3>Leaderboard</h3><span class="example" id="mini-example">example data</span></div>
     <div class="paper">
-      <ol class="board">
+      <ol class="board" id="mini-board">
         <li><span class="hand" style="font-size:24px">1</span><span>Jonah Kim</span><span class="small">41 calls</span></li>
         <li><span class="hand" style="font-size:24px">2</span><span>Maya Ortiz</span><span class="small">33 calls</span></li>
         <li><span class="hand" style="font-size:24px">3</span><span>Priya Nair</span><span class="small">27 calls</span></li>
@@ -1817,15 +1818,44 @@ document.getElementById("up-go").onclick=async()=>{
     setTimeout(()=>{added.forEach(a=>a.status="ready"); render();},2500); return;
   }
   go.disabled=true; msg.hidden=false; const failed=[];
+  // A name close to one of their products comes back as a 409 listing them: ask once which they mean, then send
+  // this item again and the rest of the batch with the answer.
+  let choice={};
+  const send=it=>it.kind==="File"?whalesApi.uploadFile(it.file,prod,choice):whalesApi.importLink(it.kind==="Figma"?"figma":"url",it.name,prod,choice);
   for(let i=0;i<staged.length;i++){
     const it=staged[i]; msg.textContent="Uploading "+(i+1)+" of "+staged.length+"…";
-    try{ it.kind==="File"?await whalesApi.uploadFile(it.file,prod):await whalesApi.importLink(it.kind==="Figma"?"figma":"url",it.name,prod); }
-    catch(e){ failed.push(it); msg.dataset.err=e.message; }
+    try{ await send(it); }
+    catch(e){
+      const close=e.status===409&&e.detail&&Array.isArray(e.detail.possible_duplicates)?e.detail.possible_duplicates:[];
+      if(!close.length||choice.same_as||choice.new_product){ failed.push(it); msg.dataset.err=e.message; continue; }
+      const picked=await askSameProduct(e.detail.product||prod,close);
+      if(!picked){ failed.push(...staged.slice(i)); msg.dataset.err="pick which product they belong to"; break; }
+      choice=picked; msg.textContent="Uploading "+(i+1)+" of "+staged.length+"…";
+      if(picked.same_as) document.getElementById("up-prod").value=picked.same_as;
+      try{ await send(it); } catch(e2){ failed.push(it); msg.dataset.err=e2.message; }
+    }
   }
   const ok=staged.length-failed.length; staged.length=0; staged.push(...failed); drawStaged();
   msg.textContent=failed.length?(ok?ok+" added. ":"")+failed.length+" couldn't be added: "+msg.dataset.err:ok+(ok===1?" item":" items")+" added to your whales account.";
   opened.add("upload"); await loadAssets(); await recheck(); watchConnect();
 };
+// "Is this the same product?" under the upload button. Resolves {same_as: name}, {new_product: true}, or null.
+function askSameProduct(typed,close){
+  return new Promise(resolve=>{
+    const msg=document.getElementById("up-msg"), box=document.createElement("div");
+    box.className="uask"; box.setAttribute("role","group");
+    const q=document.createElement("p"); q.className="small";
+    q.textContent="“"+typed+"” is close to "+(close.length===1?"a product":"products")+" you already have. Is it the same product?";
+    const row=document.createElement("div"); row.className="uask-row";
+    const done=v=>{box.remove(); resolve(v);};
+    const btn=(label,cls,v)=>{const b=document.createElement("button"); b.type="button"; b.className="btn "+cls; b.textContent=label; b.onclick=()=>done(v); row.appendChild(b); return b;};
+    close.slice(0,4).forEach((name,i)=>btn("Yes, "+name, i?"ghost sm":"primary sm", {same_as:name}));
+    btn("No, a new product","ghost sm",{new_product:true});
+    btn("Cancel","link",null);
+    box.append(q,row); msg.textContent="One question before we add them:"; msg.after(box);
+    row.querySelector("button").focus();
+  });
+}
 // Copying the install command: when signed in, start watching for the first session; in the
 // preview, pretend the session arrives a few seconds later.
 document.querySelectorAll('.wstep[data-k="connect"] [data-body="none"] .copy2, .wstep[data-k="connect"] [data-body="old"] .copy2').forEach(b=>b.addEventListener("click",()=>{
@@ -2086,6 +2116,28 @@ document.getElementById("auth-google").onclick=async()=>{
     pane("start"); err.textContent=e instanceof TypeError?"Can't reach whales at "+window.WHALES_CONFIG.apiBase+". Is the backend running?":e.message; err.hidden=false;
   }
 };
+// The leaderboards: the embedded full board shows sample data only in preview; the small one on the last page fills
+// from GET /api/design-network/leaderboard (top three this week, then your layer), keeping its sample in preview.
+{const f=document.querySelector(".cfm-board"); if(f&&window.WHALES_CONFIG.preview) f.src="leaderboard.html?preview";}
+async function fillMiniBoard(){
+  if(window.WHALES_CONFIG.preview||!whalesApi.hasToken())return;
+  let b,me;
+  try{[b,me]=await Promise.all([whalesApi.leaderboard(),whalesApi.me()]);}catch(e){return;}
+  const ol=document.getElementById("mini-board"); if(!ol)return;
+  const rows=[...b.layers].sort((x,y)=>y.calls.week-x.calls.week||y.calls.all-x.calls.all);
+  const line=(rank,name,calls,you)=>{const li=document.createElement("li"); if(you)li.className="you";
+    const r=document.createElement("span"); r.className="hand"; r.style.fontSize="24px"; r.textContent=rank;
+    const n=document.createElement("span"); n.textContent=name;
+    const c=document.createElement("span"); c.className="small"; c.textContent=calls+(calls===1?" call":" calls")+" this week";
+    li.append(r,n,c); return li;};
+  ol.textContent="";
+  if(!rows.length){const li=document.createElement("li"); li.textContent="No layers on the board yet."; ol.appendChild(li);}
+  rows.slice(0,3).forEach((x,i)=>ol.appendChild(line(i+1,x.user_id===me.id?"Your layer":x.name,x.calls.week,x.user_id===me.id)));
+  const mine=rows.findIndex(x=>x.user_id===me.id);
+  if(mine>=3) ol.appendChild(line(mine+1,"Your layer",rows[mine].calls.week,true));
+  document.getElementById("mini-example").hidden=true;
+}
+fillMiniBoard();
 // Signed in on an earlier visit: restore the account from the saved token.
 if(!window.WHALES_CONFIG.preview && whalesApi.hasToken()){
   const done=()=>document.documentElement.classList.remove("returning");
