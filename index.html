@@ -834,6 +834,10 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
 .g-mmeta{margin-top:24px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .g-sel{font-size:19px;font-weight:800;padding:14px 28px;min-width:272px;justify-content:center}
 .g-sel.on{background:var(--ink);color:var(--paper-2)}
+.g-mbtns{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.g-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--mustard);color:var(--ink);font:700 12px/1.4 var(--body);vertical-align:2px}
+.g-lrow{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.g-mklead{font:600 13px var(--body);color:var(--cobalt);background:none;border:0;padding:0 4px;cursor:pointer;text-decoration:underline}
 .g-mmeta h3{margin:0;font:400 28px/1.1 var(--display);display:flex;align-items:center;gap:10px}
 .g-mmeta h3 .g-li svg{width:17px;height:17px}
 .g-mmeta .g-credit{margin-top:12px}
@@ -1239,7 +1243,7 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
 <section class="page gal" id="p-gallery" hidden>
   <div class="g-head">
     <div><p class="eyebrow">made in the network</p><h2>Designer Gallery</h2></div>
-    <p class="small g-note">View the designers participating in this experiment. <span class="g-ask">Then choose a designer whose work you admire, and select their intelligence layer<button type="button" class="g-why" id="g-why" aria-haspopup="dialog" aria-label="What does it mean to select a designer's layer?" title="What does it mean to select a designer's layer?">?</button> to use in your designs.</span> <span class="example" data-sample>sample designs</span></p>
+    <p class="small g-note">View the designers participating in this experiment. <span class="g-ask">Then select the designers that resonate with you<button type="button" class="g-why" id="g-why" aria-haspopup="dialog" aria-label="What does it mean to select a designer's layer?" title="What does it mean to select a designer's layer?">?</button>. They become your team: the first one you pick leads your sessions, and whales suggests the others when their work fits what you're doing.</span> <span class="example" data-sample>sample designs</span></p>
     <div class="g-toggle" role="group" aria-label="View">
       <button type="button" id="g-v-gallery" aria-pressed="true">Gallery view</button>
       <button type="button" id="g-v-list" aria-pressed="false">List view</button>
@@ -1250,12 +1254,12 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
   <p class="g-empty" id="g-empty" hidden>No designers have shared their profile yet. Check back once the experiment starts.</p>
   <div class="pd-nav g-nav"><a class="btn ghost" href="#demo"><span aria-hidden="true">&#8592; </span>Back to the demo</a>
     <a class="btn primary g-confirm" id="g-confirm" href="#confirmed" aria-disabled="true">Confirm Selection<span class="arr" aria-hidden="true">&#8594;</span></a>
-    <p class="small g-hint" id="g-hint" hidden>Select a designer's layer first.</p></div>
+    <p class="small g-hint" id="g-hint" hidden>Select at least one designer first.</p></div>
   <div class="g-modal" id="g-modal" role="dialog" aria-modal="true" aria-labelledby="g-modal-title">
     <button type="button" class="g-close" id="g-close" aria-label="Close">&#10005;</button>
     <div class="g-mcard">
       <div class="g-mframe" id="g-mframe"></div>
-      <div class="g-mmeta" id="g-mmeta"><div class="g-mwho"><h3 id="g-modal-title"></h3><div id="g-mabout"></div></div><button type="button" class="btn primary g-sel" id="g-sel">Select designer's layer</button></div>
+      <div class="g-mmeta" id="g-mmeta"><div class="g-mwho"><h3 id="g-modal-title"></h3><div id="g-mabout"></div></div><div class="g-mbtns"><button type="button" class="btn primary g-sel" id="g-sel">Add to my team</button><button type="button" class="btn ghost g-lead" id="g-lead" hidden>Make them the lead</button></div></div>
     </div>
   </div>
 </section>
@@ -1707,7 +1711,7 @@ window.__setAcct=a=>{
     if(window.__acct!==a)return;
     if(m.about) setAbout({saved:true,company:m.about.company,portfolio:m.about.portfolio,market:m.about.market,yoe:m.about.yoe,style:m.about.style});
     if(m.other_email) setWork({email:m.other_email.email,answer:m.other_email.answer});
-    if(window.__gSel) window.__gSel(m.selected_designer_id||null);
+    if(window.__gSel) window.__gSel(m.team_ids&&m.team_ids.length?m.team_ids:(m.selected_designer_id?[m.selected_designer_id]:[]), m.selected_designer_id||null);
     if(window.__abFill) window.__abFill(); render();
   }).catch(()=>{});
   if(window.__gLoad) window.__gLoad();
@@ -2275,7 +2279,7 @@ function buildRing(){
 ring.textContent="";
 items=designs.map((d,i)=>{
   const el=document.createElement("div"); el.className="g-item";
-  el.innerHTML=`<div class="g-slab"><button type="button" class="g-card" aria-label="Open ${esc(d.title)} by ${esc(d.name)}">${art(d)}<span class="g-sheen"></span></button></div><div class="g-cap"><div class="g-capn"><span>${esc(d.name)}</span>${li(d)}</div>${short(d)?`<p class="g-capf">${esc(short(d))}</p>`:""}<button type="button" class="g-pick" aria-pressed="false">Select this designer's layer</button></div>`;
+  el.innerHTML=`<div class="g-slab"><button type="button" class="g-card" aria-label="Open ${esc(d.title)} by ${esc(d.name)}">${art(d)}<span class="g-sheen"></span></button></div><div class="g-cap"><div class="g-capn"><span>${esc(d.name)}</span>${li(d)}</div>${short(d)?`<p class="g-capf">${esc(short(d))}</p>`:""}<button type="button" class="g-pick" aria-pressed="false">Add to my team</button></div>`;
   const slab=el.querySelector(".g-slab"), card=el.querySelector(".g-card");
   el.addEventListener("mouseenter",()=>hovering=true); el.addEventListener("mouseleave",()=>hovering=false);
   el.addEventListener("focusin",()=>hovering=true); el.addEventListener("focusout",()=>hovering=false);
@@ -2285,8 +2289,8 @@ items=designs.map((d,i)=>{
     slab.style.setProperty("--mx",`${x*100}%`); slab.style.setProperty("--my",`${y*100}%`); });
   card.addEventListener("pointerleave",()=>{slab.classList.remove("tracking");slab.style.setProperty("--rx","0deg");slab.style.setProperty("--ry","0deg");});
   card.addEventListener("click",()=>openModal(i,card));
-  // Select straight from the card; pressing it again unselects, like the list view's radio.
-  el.querySelector(".g-pick").addEventListener("click",()=>pick(selected===d.id?null:d.id));
+  // Add straight from the card; pressing it again takes them off the team.
+  el.querySelector(".g-pick").addEventListener("click",()=>toggle(d.id));
   ring.appendChild(el); return el;
 });
 // Fewer than 3 designers don't make a ring: they stand still, side by side, 40° apart and centred.
@@ -2328,11 +2332,12 @@ designs.forEach((d,i)=>{
   row.innerHTML=`<div class="g-row"><div class="g-tcol"><button type="button" class="g-thumb" aria-label="Open ${esc(d.title)} by ${esc(d.name)}">${art(d)}</button>
     <button type="button" class="g-open">Open</button></div>
     <div><h3><span>${esc(d.name)}</span>${li(d)}</h3>${about(d)}</div>
-    <label class="g-check"><input type="radio" name="g-layer" class="g-cb" data-id="${esc(d.id)}"><span>Select designer's layer</span></label></div>`;
+    <div class="g-lrow"><label class="g-check"><input type="checkbox" class="g-cb" data-id="${esc(d.id)}"><span>Add to my team</span></label><button type="button" class="g-mklead" data-id="${esc(d.id)}" hidden>Make them the lead</button></div></div>`;
   const thumb=row.querySelector(".g-thumb");
   thumb.onclick=()=>openModal(i,thumb); row.querySelector(".g-open").onclick=()=>openModal(i,thumb);
-  // A radio, so one designer at a time; clicking the selected one again unselects it.
-  row.querySelector(".g-cb").onclick=()=>pick(selected===d.id?null:d.id);
+  // A checkbox: as many designers as resonate with them.
+  row.querySelector(".g-cb").onclick=()=>toggle(d.id);
+  row.querySelector(".g-mklead").onclick=()=>makeLead(d.id);
   list.appendChild(row);
 });
 }
@@ -2352,33 +2357,62 @@ function fromEl(src){
   const tilt=(+(src.closest(".g-item")||{dataset:{}}).dataset.a||0)*.5;
   return `perspective(1400px) translate(${dx}px, ${dy}px) scale(${s}) rotateY(${tilt}deg)`;
 }
-// One designer can be selected at a time, by id. Saved on the whales account when signed in for real,
-// and cached per account in this browser (the only copy for the sample accounts).
-const selKey=()=>"whales_designer:"+((window.__acct&&window.__acct.mail)||"");
+// Their team: every designer they picked, in the order they picked them; the first pick leads unless they make
+// another the lead (Dec 14). Saved on the whales account when signed in for real (PUT /team, and PUT /selection for
+// the lead), and cached per account in this browser (the only copy for the sample accounts).
+const teamKey=()=>"whales_team:"+((window.__acct&&window.__acct.mail)||"");
+const selKey=()=>"whales_designer:"+((window.__acct&&window.__acct.mail)||"");   // before teams: one pick
 const live=()=>!!(window.__acct&&window.__acct.state)&&!window.WHALES_CONFIG.preview;
-let selected=null, modalIdx=null, fromServer=false; // fromServer: the gallery shows real designers, so picks are saved there
-const readSel=()=>{try{return localStorage.getItem(selKey());}catch(e){return null;}};
-const keepSel=(id)=>{try{id===null?localStorage.removeItem(selKey()):localStorage.setItem(selKey(),id);}catch(e){}};
-selected=readSel();
+let team=[], lead=null, modalIdx=null, fromServer=false; // fromServer: the gallery shows real designers, so picks are saved there
+function readTeam(){
+  try{const t=JSON.parse(localStorage.getItem(teamKey())||"null"); if(t&&Array.isArray(t.team))return {team:t.team, lead:t.lead||t.team[0]||null};}catch(e){}
+  let one=null; try{one=localStorage.getItem(selKey());}catch(e){}
+  return one?{team:[one], lead:one}:{team:[], lead:null};
+}
+const keepTeam=()=>{try{localStorage.setItem(teamKey(),JSON.stringify({team, lead})); localStorage.removeItem(selKey());}catch(e){}};
+({team, lead}=readTeam());
 function syncSel(){
-  list.querySelectorAll(".g-cb").forEach(cb=>cb.checked=cb.dataset.id===selected);
-  items.forEach((el,i)=>{const b=el.querySelector(".g-pick"), on=designs[i].id===selected; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); b.textContent=on?"✓ Layer selected":"Select this designer's layer";});
-  const b=document.getElementById("g-sel"), on=modalIdx!==null&&!!designs[modalIdx]&&designs[modalIdx].id===selected;
-  b.classList.toggle("on",on); b.textContent=on?"Unselect":selected!==null?"Switch to this designer":"Select designer's layer";
-  document.getElementById("g-confirm").setAttribute("aria-disabled",selected===null?"true":"false");
-  if(selected!==null)document.getElementById("g-hint").hidden=true;
+  list.querySelectorAll(".g-cb").forEach(cb=>cb.checked=team.includes(cb.dataset.id));
+  list.querySelectorAll(".g-mklead").forEach(b=>{const id=b.dataset.id; b.hidden=!team.includes(id)||id===lead;});
+  [...list.children].forEach((row,i)=>{const h=row.querySelector("h3"), d=designs[i]; if(!h||!d)return;
+    let badge=h.querySelector(".g-badge"); if(d.id===lead){ if(!badge){badge=document.createElement("span"); badge.className="g-badge"; badge.textContent="Lead"; h.appendChild(badge);} } else if(badge) badge.remove(); });
+  items.forEach((el,i)=>{const b=el.querySelector(".g-pick"), id=designs[i].id, on=team.includes(id); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
+    b.textContent=on?(id===lead?"✓ On your team · Lead":"✓ On your team"):"Add to my team";});
+  const b=document.getElementById("g-sel"), l=document.getElementById("g-lead"), id=modalIdx!==null&&designs[modalIdx]?designs[modalIdx].id:null, on=id!==null&&team.includes(id);
+  b.classList.toggle("on",on); b.textContent=on?"Take off my team":"Add to my team";
+  l.hidden=!on||id===lead;
+  document.getElementById("g-confirm").setAttribute("aria-disabled",team.length?"false":"true");
+  if(team.length)document.getElementById("g-hint").hidden=true;
 }
-document.getElementById("g-confirm").addEventListener("click",e=>{if(selected===null){e.preventDefault();const h=document.getElementById("g-hint");h.textContent="Select a designer's layer first.";h.hidden=false;}});
+document.getElementById("g-confirm").addEventListener("click",e=>{if(!team.length){e.preventDefault();const h=document.getElementById("g-hint");h.textContent="Select at least one designer first.";h.hidden=false;}});
 
-function pick(id){
-  const prev=selected; selected=id; keepSel(id); syncSel();
+// Saves one at a time, in order; a failed save puts the team back as the server last had it.
+let saving=Promise.resolve(), saved={team:[], lead:null};
+function save(newLead){
   if(!live()||!fromServer)return;
-  whalesApi.selectDesigner(id).catch(()=>{ selected=prev; keepSel(prev); syncSel();
-    const h=document.getElementById("g-hint"); h.textContent="Couldn't save your pick. Try again."; h.hidden=false; });
+  const want=[...team], wantLead=newLead;
+  saving=saving.then(async()=>{
+    const out=await whalesApi.setTeam(want);
+    if(wantLead&&out.lead_id!==wantLead)await whalesApi.selectDesigner(wantLead);
+    saved={team:want, lead:wantLead||out.lead_id||null};
+  }).catch(()=>{ team=[...saved.team]; lead=saved.lead; keepTeam(); syncSel();
+    const h=document.getElementById("g-hint"); h.textContent="Couldn't save your team. Try again."; h.hidden=false; });
 }
-document.getElementById("g-sel").onclick=()=>{const id=designs[modalIdx].id; pick(selected===id?null:id);};
-window.__gSync=()=>{selected=readSel(); syncSel();};
-window.__gSel=(id)=>{selected=id; keepSel(id); syncSel();};
+function toggle(id){
+  team=team.includes(id)?team.filter(x=>x!==id):[...team,id];
+  if(!team.includes(lead))lead=team[0]||null;
+  keepTeam(); syncSel(); save(null);
+}
+function makeLead(id){
+  if(!team.includes(id))team=[...team,id];
+  lead=id; keepTeam(); syncSel(); save(id);
+}
+document.getElementById("g-sel").onclick=()=>toggle(designs[modalIdx].id);
+document.getElementById("g-lead").onclick=()=>makeLead(designs[modalIdx].id);
+window.__gSync=()=>{({team, lead}=readTeam()); syncSel();};
+// From /me: their team as the server has it (an account from before teams has its one pick).
+window.__gSel=(ids, leadId)=>{team=[...(ids||[])]; lead=leadId||team[0]||null; if(lead&&!team.includes(lead))team=[...team,lead];
+  saved={team:[...team], lead}; keepTeam(); syncSel();};
 // Signed in for real: the real participants replace the sample designs.
 window.__gLoad=async()=>{
   if(!live())return;
