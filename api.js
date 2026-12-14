@@ -5,7 +5,18 @@
 //   GET  /api/auth/me                (Bearer) -> UserResponse
 //   GET  /api/onboarding/state       (Bearer) -> { connect, upload, sessions }
 //   POST /api/design-network/accept  (Bearer) {terms_accepted} -> { accepted_at, new_account }
-//   GET  /api/design-network/me      (Bearer) -> { accepted_at | null }
+//   GET  /api/design-network/me      (Bearer) -> { accepted_at | null, about, other_email, selected_designer_id }
+//   PUT  /api/design-network/about   (Bearer) { company, portfolio, market, yoe, style } -> about
+//   PUT  /api/design-network/other-email (Bearer) { answer: "same"|"work", email } ; DELETE to ask again
+//   GET  /api/design-network/designers (Bearer) -> [{ user_id, name, about, has_layer }]   the gallery
+//   PUT  /api/design-network/selection (Bearer) { designer_user_id | null }               one layer at a time
+//   GET  /api/agent-pairings/command (Bearer) -> { install_command }
+//   POST /api/intake/helper/token    (Bearer) -> { token, email }   chat helper upload token, 24h
+//   GET  /api/intake/assets          (Bearer) -> [{ id, product, filename, asset_type, source, source_url, status, status_reason, created_at }]
+//   GET  /api/intake/assets/:id/file (Bearer) -> the stored bytes (302 to S3 in production)
+//   DELETE /api/intake/assets/:id    (Bearer)
+//   POST /api/intake/assets          (Bearer) multipart file, product
+//   POST /api/intake/assets/import/{figma|url} (Bearer) {url, product}
 (function () {
   const TOKEN_KEY = "whales_invite_token";
   const base = () => window.WHALES_CONFIG.apiBase.replace(/\/$/, "");
@@ -18,7 +29,11 @@
       headers.set("Authorization", "Bearer " + t);
     }
     const res = await fetch(base() + path, { ...init, headers });
-    if (!res.ok) throw Object.assign(new Error(path + " → HTTP " + res.status), { status: res.status });
+    if (!res.ok) {
+      let detail = "";
+      try { const b = await res.json(); detail = (b.detail && (b.detail.message || b.detail)) || ""; } catch (e) {}
+      throw Object.assign(new Error(typeof detail === "string" && detail ? detail : path + " → HTTP " + res.status), { status: res.status });
+    }
     return res.json();
   }
 
@@ -76,7 +91,7 @@
       return {
         connect: { ...r.connect, last_used: ago(r.connect.last_used_at) },
         upload: { count: r.upload.count, summary: parts.join(" · ") },
-        sessions: { count: r.sessions.count },
+        sessions: { count: r.sessions.count, needed: r.sessions.needed, latest: r.sessions.latest || [] },
       };
     } catch (e) {
       if (e.status === 404) {
@@ -118,9 +133,51 @@
   window.whalesApi = {
     accepted,
     signInWithGoogle,
+    networkMe: () => request("/api/design-network/me", { auth: true }),
+    saveAbout: (a) => request("/api/design-network/about", {
+      auth: true, method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ company: a.company, portfolio: a.portfolio || "", market: a.market, yoe: a.yoe, style: a.style }),
+    }),
+    saveOtherEmail: (answer, email) => request("/api/design-network/other-email", {
+      auth: true, method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ answer, email: email || null }),
+    }),
+    clearOtherEmail: async () => {
+      const res = await fetch(base() + "/api/design-network/other-email", { method: "DELETE", headers: { Authorization: "Bearer " + localStorage.getItem(TOKEN_KEY) } });
+      if (!res.ok && res.status !== 204) throw Object.assign(new Error("Couldn't clear it"), { status: res.status });
+    },
+    designers: () => request("/api/design-network/designers", { auth: true }),
+    selectDesigner: (id) => request("/api/design-network/selection", {
+      auth: true, method: "PUT", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ designer_user_id: id }),
+    }),
     acceptExperiment,
     me: () => request("/api/auth/me", { auth: true }),
     onboardingState,
+    installCommand: () => request("/api/agent-pairings/command", { auth: true }).then((r) => r.install_command),
+    listAssets: () => request("/api/intake/assets", { auth: true }),
+    deleteAsset: async (id) => {
+      const t = localStorage.getItem(TOKEN_KEY);
+      const res = await fetch(base() + "/api/intake/assets/" + encodeURIComponent(id), { method: "DELETE", headers: { Authorization: "Bearer " + t } });
+      if (!res.ok && res.status !== 204) throw Object.assign(new Error("Couldn't remove it"), { status: res.status });
+    },
+    assetFile: async (id) => {
+      const res = await fetch(base() + "/api/intake/assets/" + encodeURIComponent(id) + "/file", { headers: { Authorization: "Bearer " + localStorage.getItem(TOKEN_KEY) } });
+      if (!res.ok) throw Object.assign(new Error("Couldn't open it"), { status: res.status });
+      return res.blob();
+    },
+    helperToken: () => request("/api/intake/helper/token", { auth: true, method: "POST" }),
+    uploadFile(file, product) {
+      const fd = new FormData(); fd.append("file", file); if (product) fd.append("product", product);
+      return request("/api/intake/assets", { auth: true, method: "POST", body: fd });
+    },
+    importLink(kind, url, product) {
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+      return request("/api/intake/assets/import/" + kind, {
+        auth: true, method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url, product: product || null, same_as: null, new_product: false }),
+      });
+    },
     hasToken: () => !!localStorage.getItem(TOKEN_KEY),
     signOut: () => localStorage.removeItem(TOKEN_KEY),
   };
