@@ -805,6 +805,9 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
 .g-tcol{display:flex;flex-direction:column;gap:8px}
 .g-tcol .g-open{width:100%}
 .g-check{display:flex;align-items:center;gap:10px;font:700 16px var(--body);color:var(--ink);cursor:pointer;padding:8px 4px}
+.g-soon{margin:0;color:var(--sub)}
+.g-pick[disabled],.g-sel[disabled]{opacity:.55;cursor:default;box-shadow:none}
+.g-check:has(input:disabled){color:var(--sub);cursor:default}
 .g-check input{width:22px;height:22px;margin:0;accent-color:var(--cobalt);cursor:pointer}
 .g-pick{margin-top:8px;font:700 15px var(--body);color:var(--cobalt);background:var(--paper-2);border:2px solid var(--cobalt);padding:8px 18px;border-radius:10px;cursor:pointer;box-shadow:3px 3px 0 var(--cobalt)}.g-pick:hover{background:var(--sky)}.g-pick:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--cobalt)}.g-pick.on{color:var(--paper-2);background:var(--cobalt)}
 .g-thumb{width:176px;height:111px;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;padding:0;cursor:pointer;background:#fff;position:relative}
@@ -1251,7 +1254,7 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
   </div>
   <div class="g-stage" id="g-stage"><div class="g-ring" id="g-ring"></div></div>
   <ul class="g-list" id="g-list" hidden></ul>
-  <p class="g-empty" id="g-empty" hidden>No designers have shared their profile yet. Check back once the experiment starts.</p>
+  <p class="g-empty" id="g-empty" hidden>No one else has joined yet. Check back once the experiment starts.</p>
   <div class="pd-nav g-nav"><a class="btn ghost" href="#demo"><span aria-hidden="true">&#8592; </span>Back to the demo</a>
     <a class="btn primary g-confirm" id="g-confirm" href="#confirmed" aria-disabled="true">Confirm Selection<span class="arr" aria-hidden="true">&#8594;</span></a>
     <p class="small g-hint" id="g-hint" hidden>Select at least one designer first.</p></div>
@@ -1341,6 +1344,8 @@ const LABELS=["Why this","How it works","Your data","Get set up","Your sessions"
 // The internal team (a @gojuly.ai Google account: the backend's ADMIN_EMAIL_DOMAIN) can walk the
 // setup pages before they open to designers. A display rule only: these pages hold nothing private.
 function isTeam(){ return !!window.__acct && /@gojuly\.ai$/i.test((window.__acct.mail||"").trim()); }
+// A saved sign-in is being restored (see the end of this script); false once it has loaded or failed.
+const restoring=()=>!window.__restoreDone && !!window.whalesApi && whalesApi.hasToken() && !window.WHALES_CONFIG.preview;
 function showPage(){
   let h=(location.hash||"").slice(1);
   if(h==="invite"||h==="problem"||h==="approach") h="why";
@@ -1348,8 +1353,9 @@ function showPage(){
   if(!EXTRA.includes(h) && !ORDER.includes(h)) h="envelope";
   // Setup follows the signed-in account: no account yet, back to Accept to sign in.
   if(["welcome","setup","in","demo","gallery","confirmed"].includes(h) && !window.__acct){
-    // A saved sign-in is still loading: remember where they were, and go back there once it has.
-    if(window.whalesApi && whalesApi.hasToken() && !window.WHALES_CONFIG.preview) window.__wanted=h;
+    // A saved sign-in is still loading: show nothing until it has, then this page (or Accept, if it fails).
+    // Sending them to Accept and back flashed the wrong page on every refresh.
+    if(restoring()){ window.__wanted=h; document.querySelectorAll("section.page").forEach(s=>s.hidden=true); return; }
     location.replace("#accept"); return; }
   // Signed in but never accepted (e.g. through "Already accepted? Sign in"): accept first.
   if(["welcome","setup","in","demo","gallery","confirmed"].includes(h) && window.__acct.accepted===false){ location.replace("#accept"); return; }
@@ -2140,17 +2146,19 @@ async function fillMiniBoard(){
 fillMiniBoard();
 // Signed in on an earlier visit: restore the account from the saved token.
 if(!window.WHALES_CONFIG.preview && whalesApi.hasToken()){
-  const done=()=>document.documentElement.classList.remove("returning");
+  const done=()=>{document.documentElement.classList.remove("returning"); window.__restoreDone=true;};
   whalesApi.me().then(async m=>{const [state,inv]=await Promise.all([whalesApi.onboardingState(),whalesApi.inviteStatus().catch(()=>({accepted:null,slack:null}))]);
     const ok=inv.accepted;
     window.__setAcct({name:m.name||m.email,mail:m.email,state,accepted:ok!==false,slack:inv.slack});
     const w=window.__wanted; window.__wanted=null; const at=location.hash.slice(1);
+    done();
     if(ok===false){ if(w) location.replace("#accept"); }
-    else if(w && at==="accept") location.replace("#"+w);
+    // Waited on a blank page for this: show the page they were on (the hash never changed, so no hashchange).
+    else if(w) showPage();
     // Accepted before: the envelope is behind them, so open on their welcome page.
     else if(!at || at==="envelope") location.replace("#welcome");
-    done();})
-    .catch(e=>{if(e.status===401)whalesApi.signOut(); done();});
+    })
+    .catch(e=>{if(e.status===401)whalesApi.signOut(); const w=window.__wanted; window.__wanted=null; done(); if(w) showPage();});
 }
 document.getElementById("auth-close").onclick=()=>auth.close();
 {const d=document.getElementById("lyr");
@@ -2217,9 +2225,13 @@ const SAMPLE = [
   { name: "Designer Ten",    linkedin: LINKEDIN, helpers: ["Theo", "Noah", "Kai"],  about: { co: "Roam", pf: "roam.travel", mk: "B2C", yoe: "3–5", style: "Map-first. Price and place at a glance." }, title: "Designer Portfolio", bg: "#fff6d6", fg: "#3d3000", kind: "map" },
   { name: "Designer Eleven", linkedin: LINKEDIN, helpers: ["Lena", "Mila", "Zoe"],  about: { co: "Critic Labs", pf: "", mk: "B2B", yoe: "10+", style: "Minimal chrome, annotations do the talking." }, title: "Designer Portfolio", bg: "#161616", fg: "#ffffff", kind: "critique" },
   { name: "Designer Twelve", linkedin: LINKEDIN, helpers: ["Owen", "Leo", "Eli"],   about: { co: "The Quiet Press", pf: "quietpress.co", mk: "B2C", yoe: "6–10", style: "Editorial serif, generous margins, slow reading." }, title: "Designer Portfolio", bg: "#e6f2ee", fg: "#103a2c", kind: "editorial" },
+  { name: "Designer Thirteen", linkedin: "", helpers: [], about: null, pending: true, title: "Designer Portfolio", bg: "#efe7da", fg: "#5a5040", kind: "editorial" },
 ];
 
-let designs = SAMPLE.map((d, i) => ({ ...d, id: "sample-" + i }));
+// The sample designers are for the preview only: a real account starts empty and fills from the server.
+const realGallery = !window.WHALES_CONFIG.preview && !!window.whalesApi && whalesApi.hasToken();
+let designs = realGallery ? [] : SAMPLE.map((d, i) => ({ ...d, id: "sample-" + i }));
+let gState = realGallery ? "loading" : "ready";   // loading | ready | failed
 const ART = SAMPLE.map(({ bg, fg, kind }) => ({ bg, fg, kind }));
 
 const B = (s) => `<div class="blk" style="${s}"></div>`;
@@ -2249,7 +2261,7 @@ function mock(d) {
     editorial: `<div class="col" style="flex:1"><div class="sub" style="margin:0">ESSAY</div><div class="title" style="font-family:Georgia,serif;font-weight:400;font-size:22px">The quiet interface</div>${B("height:6px;margin-top:6px")}${B("height:6px")}${B("height:6px;width:70%")}</div>
            <div style="width:36%;border-radius:10px;background:#103a2c;opacity:.85"></div>`,
   }[d.kind];
-  return `<div class="mock" style="background:${d.bg};color:${d.fg}"><div class="bar"><i></i><i></i><i></i></div><div class="body ph"><span class="ph-t">Designer Portfolio</span></div></div>`;
+  return `<div class="mock" style="background:${d.bg};color:${d.fg}"><div class="bar"><i></i><i></i><i></i></div><div class="body ph"><span class="ph-t">${d.pending?"Coming soon":"Designer Portfolio"}</span></div></div>`;
 }
 
 const art=(d)=>d.img?`<img src="${d.img}" alt="">`:mock(d);
@@ -2261,12 +2273,13 @@ const MK={B2B:"Designs for businesses",B2C:"Designs for consumers",Both:"Designs
 const pfUrl=(u)=>{u=String(u||"").trim(); if(!u)return ""; if(!/^https?:\/\//i.test(u))u="https://"+u; return /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(u)?u:"";};
 const facts=(d)=>{const a=d.about||{}; return [a.co&&"Works at "+a.co, MK[a.mk], a.yoe&&a.yoe+" years designing"].filter(Boolean);};
 function about(d){
+  if(d.pending)return `<div class="g-about"><p class="g-soon">Joined the experiment. Their profile is coming soon.</p></div>`;
   const a=d.about||{}, f=facts(d), u=pfUrl(a.pf);
   return `<div class="g-about">${f.length?`<ul class="g-facts">${f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}`+
     `${a.style?`<p class="g-style"><span class="g-k">Design style</span> ${esc(a.style)}</p>`:""}`+
     `${u?`<a class="g-pf" href="${esc(u)}" target="_blank" rel="noopener">View portfolio<span aria-hidden="true"> &#8599;</span></a>`:""}</div>`;
 }
-const short=(d)=>{const a=d.about||{}; return [a.co, a.yoe&&a.yoe+" yrs"].filter(Boolean).join(" · ");};
+const short=(d)=>{if(d.pending)return "Coming soon"; const a=d.about||{}; return [a.co, a.yoe&&a.yoe+" yrs"].filter(Boolean).join(" · ");};
 const initials=(n)=>n.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const page=document.getElementById("p-gallery"), stage=document.getElementById("g-stage"), ring=document.getElementById("g-ring"), list=document.getElementById("g-list");
@@ -2345,8 +2358,11 @@ designs.forEach((d,i)=>{
 // Toggle
 const vg=document.getElementById("g-v-gallery"), vl=document.getElementById("g-v-list");
 let shown="gallery";
+const G_MSG={loading:"Loading the designers…", failed:"Couldn't load the designers. Refresh to try again.",
+  ready:"No one else has joined yet. Check back once the experiment starts."};
 function view(v){ shown=v; const has=designs.length>0; vg.setAttribute("aria-pressed",v==="gallery"); vl.setAttribute("aria-pressed",v==="list");
-  stage.hidden=!has||v!=="gallery"; list.hidden=!has||v!=="list"; document.getElementById("g-empty").hidden=has; }
+  stage.hidden=!has||v!=="gallery"; list.hidden=!has||v!=="list";
+  const e=document.getElementById("g-empty"); e.hidden=has; e.textContent=G_MSG[gState]; }
 vg.onclick=()=>view("gallery"); vl.onclick=()=>view("list");
 
 // Enlarged view: the design lifts out of where it was clicked and expands
@@ -2377,9 +2393,13 @@ function syncSel(){
   [...list.children].forEach((row,i)=>{const h=row.querySelector("h3"), d=designs[i]; if(!h||!d)return;
     let badge=h.querySelector(".g-badge"); if(d.id===lead){ if(!badge){badge=document.createElement("span"); badge.className="g-badge"; badge.textContent="Lead"; h.appendChild(badge);} } else if(badge) badge.remove(); });
   items.forEach((el,i)=>{const b=el.querySelector(".g-pick"), id=designs[i].id, on=team.includes(id); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
-    b.textContent=on?(id===lead?"✓ On your team · Lead":"✓ On your team"):"Add to my team";});
+    b.disabled=!!designs[i].pending&&!on;
+    b.textContent=on?(id===lead?"✓ On your team · Lead":"✓ On your team"):designs[i].pending?"Profile coming soon":"Add to my team";});
+  list.querySelectorAll(".g-cb").forEach(cb=>{const d=designs.find(x=>x.id===cb.dataset.id); cb.disabled=!!(d&&d.pending)&&!cb.checked;
+    cb.nextElementSibling.textContent=cb.disabled?"Profile coming soon":"Add to my team";});
   const b=document.getElementById("g-sel"), l=document.getElementById("g-lead"), id=modalIdx!==null&&designs[modalIdx]?designs[modalIdx].id:null, on=id!==null&&team.includes(id);
-  b.classList.toggle("on",on); b.textContent=on?"Take off my team":"Add to my team";
+  const soon=modalIdx!==null&&designs[modalIdx]&&designs[modalIdx].pending&&!on;
+  b.classList.toggle("on",on); b.textContent=on?"Take off my team":soon?"Profile coming soon":"Add to my team"; b.disabled=soon;
   l.hidden=!on||id===lead;
   document.getElementById("g-confirm").setAttribute("aria-disabled",team.length?"false":"true");
   if(team.length)document.getElementById("g-hint").hidden=true;
@@ -2398,12 +2418,15 @@ function save(newLead){
   }).catch(()=>{ team=[...saved.team]; lead=saved.lead; keepTeam(); syncSel();
     const h=document.getElementById("g-hint"); h.textContent="Couldn't save your team. Try again."; h.hidden=false; });
 }
+const pendingId=(id)=>{const d=designs.find(x=>x.id===id); return !!(d&&d.pending);};
 function toggle(id){
+  if(pendingId(id)&&!team.includes(id))return;
   team=team.includes(id)?team.filter(x=>x!==id):[...team,id];
   if(!team.includes(lead))lead=team[0]||null;
   keepTeam(); syncSel(); save(null);
 }
 function makeLead(id){
+  if(pendingId(id))return;
   if(!team.includes(id))team=[...team,id];
   lead=id; keepTeam(); syncSel(); save(id);
 }
@@ -2416,14 +2439,19 @@ window.__gSel=(ids, leadId)=>{team=[...(ids||[])]; lead=leadId||team[0]||null; i
 // Signed in for real: the real participants replace the sample designs.
 window.__gLoad=async()=>{
   if(!live())return;
+  if(!fromServer&&designs.length){ designs=[]; gState="loading"; buildRing(); buildList(); view(shown); syncSel(); }
   try{
     const ds=await whalesApi.designers();
     designs=ds.map((d,i)=>({id:d.user_id, name:d.name, linkedin:"", title:"Designer Portfolio", ...ART[i%ART.length],
-      about:{co:d.about.company, pf:d.about.portfolio, mk:d.about.market, yoe:d.about.yoe, style:d.about.style}}));
-    fromServer=true; buildRing(); buildList(); view(shown); syncSel();
-  }catch(e){ console.warn("[whales] couldn't load the gallery:", e.message); }
+      pending:!d.about, about:d.about?{co:d.about.company, pf:d.about.portfolio, mk:d.about.market, yoe:d.about.yoe, style:d.about.style}:null}));
+    fromServer=true; gState="ready"; buildRing(); buildList(); view(shown); syncSel();
+  }catch(e){ console.warn("[whales] couldn't load the gallery:", e.message);
+    // Keep what's already shown; with nothing shown, say it failed rather than "no one has joined".
+    if(!fromServer){ gState="failed"; view(shown); } }
 };
 buildRing(); buildList(); view("gallery"); syncSel();
+// Opening the gallery reads it again, so someone who just joined or filled in their profile shows up.
+addEventListener("hashchange",()=>{ if(location.hash==="#gallery"&&window.__gLoad)window.__gLoad(); });
 function openModal(i,src){
   if(busy||modal.classList.contains("open"))return;
   modalIdx=i; syncSel();
