@@ -1264,9 +1264,9 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
   <p class="eyebrow">you've begun</p>
   <h2>Whose POV is most used?</h2>
   <div>
-    <div class="stephead" style="margin-bottom:10px"><h3>Leaderboard</h3><span class="example">example data</span></div>
+    <div class="stephead" style="margin-bottom:10px"><h3>Leaderboard</h3><span class="example" id="mini-example">example data</span></div>
     <div class="paper">
-      <ol class="board">
+      <ol class="board" id="mini-board">
         <li><span class="hand" style="font-size:24px">1</span><span>Jonah Kim</span><span class="small">41 calls</span></li>
         <li><span class="hand" style="font-size:24px">2</span><span>Maya Ortiz</span><span class="small">33 calls</span></li>
         <li><span class="hand" style="font-size:24px">3</span><span>Priya Nair</span><span class="small">27 calls</span></li>
@@ -2112,6 +2112,28 @@ document.getElementById("auth-google").onclick=async()=>{
     pane("start"); err.textContent=e instanceof TypeError?"Can't reach whales at "+window.WHALES_CONFIG.apiBase+". Is the backend running?":e.message; err.hidden=false;
   }
 };
+// The leaderboards: the embedded full board shows sample data only in preview; the small one on the last page fills
+// from GET /api/design-network/leaderboard (top three this week, then your layer), keeping its sample in preview.
+{const f=document.querySelector(".cfm-board"); if(f&&window.WHALES_CONFIG.preview) f.src="leaderboard.html?preview";}
+async function fillMiniBoard(){
+  if(window.WHALES_CONFIG.preview||!whalesApi.hasToken())return;
+  let b,me;
+  try{[b,me]=await Promise.all([whalesApi.leaderboard(),whalesApi.me()]);}catch(e){return;}
+  const ol=document.getElementById("mini-board"); if(!ol)return;
+  const rows=[...b.layers].sort((x,y)=>y.calls.week-x.calls.week||y.calls.all-x.calls.all);
+  const line=(rank,name,calls,you)=>{const li=document.createElement("li"); if(you)li.className="you";
+    const r=document.createElement("span"); r.className="hand"; r.style.fontSize="24px"; r.textContent=rank;
+    const n=document.createElement("span"); n.textContent=name;
+    const c=document.createElement("span"); c.className="small"; c.textContent=calls+(calls===1?" call":" calls")+" this week";
+    li.append(r,n,c); return li;};
+  ol.textContent="";
+  if(!rows.length){const li=document.createElement("li"); li.textContent="No layers on the board yet."; ol.appendChild(li);}
+  rows.slice(0,3).forEach((x,i)=>ol.appendChild(line(i+1,x.user_id===me.id?"Your layer":x.name,x.calls.week,x.user_id===me.id)));
+  const mine=rows.findIndex(x=>x.user_id===me.id);
+  if(mine>=3) ol.appendChild(line(mine+1,"Your layer",rows[mine].calls.week,true));
+  document.getElementById("mini-example").hidden=true;
+}
+fillMiniBoard();
 // Signed in on an earlier visit: restore the account from the saved token.
 if(!window.WHALES_CONFIG.preview && whalesApi.hasToken()){
   const done=()=>document.documentElement.classList.remove("returning");

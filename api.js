@@ -12,6 +12,7 @@
 //   PUT  /api/design-network/other-email (Bearer) { answer: "same"|"work", email } ; DELETE to ask again
 //   GET  /api/design-network/designers (Bearer) -> [{ user_id, name, about, has_layer }]   the gallery
 //   PUT  /api/design-network/selection (Bearer) { designer_user_id | null }               one layer at a time
+//   GET  /api/design-network/leaderboard (Bearer) -> { as_of, layers: [{ user_id, name, calls, previous, callers }], recent: [{ user_id, kind, at }] }
 //   GET  /api/agent-pairings/command (Bearer) -> { install_command }
 //   POST /api/intake/helper/token    (Bearer) -> { token, email }   chat helper upload token, 24h
 //   GET  /api/intake/assets          (Bearer) -> [{ id, product, filename, asset_type, source, source_url, status, status_reason, created_at }]
@@ -177,6 +178,8 @@
     }),
     acceptExperiment,
     me: () => request("/api/auth/me", { auth: true }),
+    // The experiment's leaderboard: layers by calls from other designers, never who called.
+    leaderboard: () => request("/api/design-network/leaderboard", { auth: true }),
     onboardingState,
     installCommand: () => request("/api/agent-pairings/command", { auth: true }).then((r) => r.install_command),
     listAssets: () => request("/api/intake/assets", { auth: true }),
