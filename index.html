@@ -903,10 +903,12 @@ h3.need{font:400 var(--fs-2xl)/1.15 var(--display);margin:0}
   .back:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
   .uadd:active,.g-pick:active,.mark button:active,.seg button:active,.choice:active,.slot:active,.g-open:active,.g-toggle button:active,
   .copy2:active,.cmt-post:active,.cmt-btn:active,.signin:active,.g-close:active,.aclose:active{transform:scale(.96)}
-  /* moving between pages: the new page settles in */
+  /* moving between pages: the new page fades in. Opacity only: a transform on the page, even mid-animation, makes it
+     the box its position:fixed children (the envelope collage, the bottom-right Next button) are placed in, so they
+     jumped for the length of the animation. */
   section.page:not([hidden]){animation:pageIn var(--d-slow) var(--ease-out) backwards}
   html.vt-open section.page{animation:none}
-  @keyframes pageIn{from{opacity:0;transform:translateY(10px)}}
+  @keyframes pageIn{from{opacity:0}}
   /* dialogs and their backdrop */
   dialog[open]{animation:dlgIn 320ms var(--ease-out)}
   dialog[open]::backdrop{animation:fadeIn 320ms var(--ease-out)}
