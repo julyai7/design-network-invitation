@@ -2217,7 +2217,7 @@ const LINKEDIN = "https://www.linkedin.com/";   // placeholder until real profil
 // email), and until it does, by full name. Once they save "Tell us about yourself", their answers replace these, field by
 // field; fields they leave blank keep what is here.
 const FEATURED = [
-  { key: "ruolan", name: "Ruolan Xia", linkedin: "", about: { co: "DoorDash", pf: "https://www.ruolan.design/", mk: "B2C", yoe: "6–10", style: "" },
+  { key: "ruolan", name: "Ruolan Xia", linkedin: "", about: { co: "ex-DoorDash", pf: "https://www.ruolan.design/", mk: "B2C", yoe: "6–10", style: "" },
     title: "Dasher home: Dash now", img: "media/gallery/ruolan.jpg" },
   { key: "elisha", name: "Elisha Ong", linkedin: "", about: { co: "Instagram", pf: "https://elishaong.com/", mk: "B2C", yoe: "10+", style: "" },
     title: "Moody Tongue table booking", img: "media/gallery/elisha.jpg" },
@@ -2271,7 +2271,8 @@ const li=(d)=>!d.linkedin?"":`<a class="g-li" href="${esc(d.linkedin)}" target="
 // About the designer, from their onboarding answers. Any field may be blank.
 const MK={B2B:"Designs for businesses",B2C:"Designs for consumers",Both:"Designs for businesses and consumers"};
 const pfUrl=(u)=>{u=String(u||"").trim(); if(!u)return ""; if(!/^https?:\/\//i.test(u))u="https://"+u; return /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(u)?u:"";};
-const facts=(d)=>{const a=d.about||{}; return [a.co&&"Works at "+a.co, MK[a.mk], a.yoe&&a.yoe+" years designing"].filter(Boolean);};
+// A former employer ("ex-DoorDash") reads as itself, not "Works at ex-DoorDash".
+const facts=(d)=>{const a=d.about||{}; return [a.co&&(/^ex-/i.test(a.co)?"Ex-"+a.co.slice(3):"Works at "+a.co), MK[a.mk], a.yoe&&a.yoe+" years designing"].filter(Boolean);};
 function about(d){
   if(d.pending)return `<div class="g-about"><p class="g-soon">Joined the experiment. Their profile is coming soon.</p></div>`;
   const a=d.about||{}, f=facts(d), u=pfUrl(a.pf);
