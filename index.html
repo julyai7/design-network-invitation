@@ -65,8 +65,16 @@ h3{font:700 16px/1.3 var(--body);margin:0}
 .postmark span{font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase}
 .postmark b{font:400 17px/1.1 var(--display);color:var(--ink);white-space:nowrap}
 .slack{position:relative;display:flex;align-items:center;gap:16px;padding:18px 20px;margin-top:6px;background:var(--paper-2);color:var(--ink);text-decoration:none;border:2px solid var(--ink);border-radius:var(--sketch);box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s}
-.slack:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
-.slack:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+.slack-go{text-decoration:none;transition:transform .15s}
+.slack-go:hover{transform:translate(-1px,-1px)}
+.slack-go:focus-visible,.slack-alt:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+.slack-alt{align-self:flex-start;margin-top:4px;padding:0;border:0;background:none;font:500 14px/1.3 var(--body);color:var(--ink);text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer}
+.slack-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.slack-form input{flex:1 1 200px;min-width:0;font:400 15px/1.2 var(--body);padding:9px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+.slack-form button{font:700 14px/1 var(--body);padding:10px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper-2);cursor:pointer}
+.slack-form button[disabled]{opacity:.6;cursor:wait}
+.slack .slack-t .slack-err{flex-basis:100%;color:#a3341c;font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .slack .tape{position:absolute;top:-12px;left:22px;width:74px;height:22px;background:var(--mustard);opacity:.75;transform:rotate(-4deg)}
 .slack-mark{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--cobalt);color:var(--paper-2);border:2px solid var(--ink);font:400 32px/1 var(--display)}
 .slack-t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
@@ -1150,11 +1158,19 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
       </div>
     </li>
   </ol>
-  <a class="slack" href="https://join.slack.com/share/enQtMTI4NTE5MTE2ODYyOTUtMDc4NjFlNDEwNDM2NGM0ZGI5NDdiYWU0MjZhYjQ3OGVjZTUxYjg3MGFlZDJiYWRmNTk0NTlkMGU2ZmZjNjA4Yw" target="_blank" rel="noopener"><span class="tape" aria-hidden="true"></span>
+  <div class="slack" id="slack" aria-live="polite"><span class="tape" aria-hidden="true"></span>
     <span class="slack-mark" aria-hidden="true">#</span>
-    <span class="slack-t"><b>Join the experiment Slack</b><span>Updates and next steps for the experiment are posted here.</span></span>
-    <span class="slack-go">Join<span aria-hidden="true"> ↗</span></span>
-  </a>
+    <span class="slack-t"><b data-sh>Your Slack invite is on its way</b><span data-ss>We'll invite you to the experiment's Slack channel within a day. Look for an email from Slack.</span>
+      <button type="button" class="slack-alt" data-alt>Use a different email for Slack?</button>
+      <form class="slack-form" data-form hidden novalidate>
+        <label class="sr" for="slack-email">Email you use for Slack</label>
+        <input id="slack-email" type="email" autocomplete="email" placeholder="you@studio.com" required>
+        <button type="submit">Save</button>
+        <span class="slack-err" data-ferr role="alert" hidden></span>
+      </form>
+    </span>
+    <a class="slack-go" data-go href="#" target="_blank" rel="noopener" hidden>Open Slack<span aria-hidden="true"> ↗</span></a>
+  </div>
   <div class="nextrow" id="team-next" hidden>
     <label class="agree"><input type="checkbox" id="next-check"><span>I have completed the steps above</span></label>
     <a class="btn primary" id="next-go" href="#demo" aria-disabled="true">Next: View product demo<span class="arr" aria-hidden="true">&#8594;</span></a>
@@ -1649,6 +1665,40 @@ async function mintHelper(){
     code.textContent=cmd("••••••"); code.dataset.full=cmd(t.token);}
   catch(e){helperAt=0;}
 }
+// The Welcome page's Slack card: in the channel, or an invite on its way (Slack on Business+ can't invite
+// someone new from code, so the team does it; the backend tells them who).
+const SLACK_COPY={
+  added:s=>["You're in the experiment Slack","Updates and next steps are posted in "+s.channel_name+"."],
+  upgrade_needed:s=>["Almost in the experiment Slack","You're in our Slack already. We'll add you to "+s.channel_name+" within a day."],
+  pending:(s,mail)=>["Your Slack invite is on its way","We'll invite "+mail+" to "+((s&&s.channel_name)||"the experiment's Slack channel")+" within a day. Look for an email from Slack."]};
+function renderSlack(sl,mail){
+  const card=document.getElementById("slack"); if(!card)return;
+  const st=sl&&sl.status, email=(sl&&sl.email)||mail;
+  const [h,sub]=(SLACK_COPY[st]||SLACK_COPY.pending)(sl,email);
+  card.querySelector("[data-sh]").textContent=h; card.querySelector("[data-ss]").textContent=sub;
+  const go=card.querySelector("[data-go]"); go.hidden=st!=="added"; if(st==="added")go.href=sl.channel_url;
+  card.querySelector("[data-alt]").hidden=st==="added"||st==="upgrade_needed";
+  card.querySelector("[data-form]").hidden=true;
+}
+{
+  const card=document.getElementById("slack"), form=card.querySelector("[data-form]"), input=form.querySelector("input"), err=form.querySelector("[data-ferr]"), save=form.querySelector("button");
+  card.querySelector("[data-alt]").addEventListener("click",()=>{form.hidden=!form.hidden; if(!form.hidden){input.value=(window.__acct&&window.__acct.slack&&window.__acct.slack.email)||""; input.focus();}});
+  form.addEventListener("submit",async e=>{
+    e.preventDefault(); err.hidden=true;
+    const v=input.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){err.textContent="That doesn't look like an email address."; err.hidden=false; return;}
+    if(window.WHALES_CONFIG.preview){window.__acct.slack={...(window.__acct.slack||{}),status:"invite_needed",email:v.toLowerCase()}; renderSlack(window.__acct.slack,window.__acct.mail); return;}
+    save.disabled=true;
+    try{ const r=await whalesApi.setSlackEmail(v); window.__acct.slack=r.slack; renderSlack(r.slack,window.__acct.mail); }
+    catch(x){ err.textContent=x.status===422?"That doesn't look like an email address.":"Couldn't save that. Try again in a moment."; err.hidden=false; }
+    finally{ save.disabled=false; }
+  });
+  // On Welcome and not in the channel yet: look again now and then, so an invite the team sends shows up.
+  setInterval(async()=>{
+    const a=window.__acct; if(!a||!a.state||window.WHALES_CONFIG.preview||location.hash!=="#welcome"||(a.slack&&a.slack.status==="added")||document.hidden)return;
+    try{ const r=await whalesApi.inviteStatus(); if(r.slack){a.slack=r.slack; renderSlack(r.slack,a.mail);} }catch(e){}
+  },60000);
+}
 window.__setAcct=a=>{
   if(a.state) setTimeout(loadAssets,0);
   if(a.state) whalesApi.installCommand().then(c=>{if(c)document.querySelectorAll("[data-install]").forEach(e=>e.textContent=c);}).catch(()=>{});
@@ -1672,6 +1722,7 @@ window.__setAcct=a=>{
   document.querySelectorAll("[data-email]").forEach(e=>e.textContent=a.mail);
   document.getElementById("team-next").hidden=false;
   document.getElementById("signin").hidden=true;
+  renderSlack(a.slack,a.mail);
   document.querySelector(".top .wordmark").setAttribute("href", a.accepted!==false ? "#welcome" : "#");
   document.querySelectorAll("[data-acct]").forEach(p=>{
     p.textContent="";
@@ -1986,7 +2037,7 @@ if(btn){btn.addEventListener("click",e=>{
   if(!agree.checked){hint.hidden=false; agree.focus(); return;}
   // Already signed in: go straight on. Otherwise sign in first, without leaving the invitation.
   if(window.__acct){
-    if(window.__acct.state&&!window.WHALES_CONFIG.preview) whalesApi.acceptExperiment().then(acc=>{if(acc){window.__acct.newAccount=acc.new_account;render();}});
+    if(window.__acct.state&&!window.WHALES_CONFIG.preview) whalesApi.acceptExperiment().then(acc=>{if(acc){window.__acct.newAccount=acc.new_account;window.__acct.slack=acc.slack;render();renderSlack(acc.slack,window.__acct.mail);}});
     window.__acct.accepted=true; document.querySelector(".top .wordmark").setAttribute("href","#welcome"); join();return;
   }
   openAuth("accept");
@@ -2016,8 +2067,8 @@ document.getElementById("auth-google").onclick=async()=>{
     const state=await whalesApi.onboardingState();
     const first=u.name.split(" ")[0];
     if(authMode==="signin"){
-      const ok=await whalesApi.accepted();
-      window.__setAcct({name:u.name,mail:u.email,state,newAccount:u.newUser,accepted:ok!==false});
+      const inv=await whalesApi.inviteStatus(), ok=inv.accepted;
+      window.__setAcct({name:u.name,mail:u.email,state,newAccount:u.newUser,accepted:ok!==false,slack:inv.slack});
       if(ok===false){
         // Signed in, but this account never accepted: the invitation first, then the terms box.
         h.textContent="You haven't accepted yet"; s.textContent=u.email+" is signed in, but hasn't accepted the invitation. Taking you to it.";
@@ -2029,7 +2080,7 @@ document.getElementById("auth-google").onclick=async()=>{
     const acc=await whalesApi.acceptExperiment();
     const fresh=acc?acc.new_account:u.newUser;
     h.textContent="Linked. Welcome, "+first+"."; s.textContent=fresh?"Your whales account is ready.":"We found your existing whales account.";
-    window.__setAcct({name:u.name,mail:u.email,state,newAccount:fresh,accepted:true});
+    window.__setAcct({name:u.name,mail:u.email,state,newAccount:fresh,accepted:true,slack:acc?acc.slack:null});
     setTimeout(proceed,LINKED_HOLD);
   }catch(e){
     pane("start"); err.textContent=e instanceof TypeError?"Can't reach whales at "+window.WHALES_CONFIG.apiBase+". Is the backend running?":e.message; err.hidden=false;
@@ -2038,8 +2089,9 @@ document.getElementById("auth-google").onclick=async()=>{
 // Signed in on an earlier visit: restore the account from the saved token.
 if(!window.WHALES_CONFIG.preview && whalesApi.hasToken()){
   const done=()=>document.documentElement.classList.remove("returning");
-  whalesApi.me().then(async m=>{const [state,ok]=await Promise.all([whalesApi.onboardingState(),whalesApi.accepted().catch(()=>null)]);
-    window.__setAcct({name:m.name||m.email,mail:m.email,state,accepted:ok!==false});
+  whalesApi.me().then(async m=>{const [state,inv]=await Promise.all([whalesApi.onboardingState(),whalesApi.inviteStatus().catch(()=>({accepted:null,slack:null}))]);
+    const ok=inv.accepted;
+    window.__setAcct({name:m.name||m.email,mail:m.email,state,accepted:ok!==false,slack:inv.slack});
     const w=window.__wanted; window.__wanted=null; const at=location.hash.slice(1);
     if(ok===false){ if(w) location.replace("#accept"); }
     else if(w && at==="accept") location.replace("#"+w);
