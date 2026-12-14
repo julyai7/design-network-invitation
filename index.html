@@ -764,7 +764,7 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
 .g-slab.tracking{transition:transform .12s linear}
 .g-card{position:relative;display:block;width:100%;height:100%;padding:0;border:2px solid var(--ink);cursor:pointer;border-radius:12px;overflow:hidden;background:#fff;box-shadow:6px 6px 0 var(--ink)}
 .g-card:focus-visible{outline:3px solid var(--mustard);outline-offset:4px}
-.g-card img{width:100%;height:100%;object-fit:cover;display:block}
+.g-card img,.g-thumb img,.g-mframe img{width:100%;height:100%;object-fit:cover;display:block}
 .g-sheen{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.28),rgba(255,255,255,0) 55%);opacity:0;transition:opacity .4s}
 .g-slab.tracking .g-sheen{opacity:1}
 .g-cap{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:16px;font:600 17px var(--body);color:var(--ink)}
@@ -1045,7 +1045,7 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
       <div class="wb" data-body="none done">
         <form class="ab" id="ab" novalidate>
           <label class="uf" for="ab-co"><b>Where do you work?</b><input id="ab-co" autocomplete="organization" placeholder="Company name"></label>
-          <label class="uf" for="ab-pf"><b>Portfolio link <span class="ab-opt">(optional)</span></b><input id="ab-pf" type="url" inputmode="url" autocomplete="url" placeholder="e.g. yourname.com or dribbble.com/yourname"></label>
+          <label class="uf" for="ab-pf"><b>Portfolio link</b><input id="ab-pf" required type="url" inputmode="url" autocomplete="url" placeholder="e.g. yourname.com or dribbble.com/yourname"></label>
           <fieldset class="uf ab-seg"><legend><b>Do you design for businesses or consumers?</b></legend>
             <div class="pills"><label><input type="radio" name="ab-mk" value="B2B"><span>B2B</span></label><label><input type="radio" name="ab-mk" value="B2C"><span>B2C</span></label><label><input type="radio" name="ab-mk" value="Both"><span>Both</span></label></div></fieldset>
           <fieldset class="uf ab-seg"><legend><b>Years designing</b></legend>
@@ -1246,7 +1246,7 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
 <section class="page gal" id="p-gallery" hidden>
   <div class="g-head">
     <div><p class="eyebrow">made in the network</p><h2>Designer Gallery</h2></div>
-    <p class="small g-note">View the designers participating in this experiment. <span class="g-ask">Then select the designers that resonate with you<button type="button" class="g-why" id="g-why" aria-haspopup="dialog" aria-label="What does it mean to select a designer's layer?" title="What does it mean to select a designer's layer?">?</button>. They become your team: the first one you pick leads your sessions, and whales suggests the others when their work fits what you're doing.</span> <span class="example" data-sample>sample designs</span></p>
+    <p class="small g-note">View the designers participating in this experiment. <span class="g-ask">Then select the designers that resonate with you<button type="button" class="g-why" id="g-why" aria-haspopup="dialog" aria-label="What does it mean to select a designer's layer?" title="What does it mean to select a designer's layer?">?</button>. They become your team: the first one you pick leads your sessions, and whales suggests the others when their work fits what you're doing.</span></p>
     <div class="g-toggle" role="group" aria-label="View">
       <button type="button" id="g-v-gallery" aria-pressed="true">Gallery view</button>
       <button type="button" id="g-v-list" aria-pressed="false">List view</button>
@@ -1769,12 +1769,12 @@ const fill=()=>{const r=aboutRec()||{};document.getElementById("ab-co").value=r.
   f.querySelectorAll('input[type=radio]').forEach(i=>i.checked=(i.name==="ab-mk"&&i.value===r.market)||(i.name==="ab-yoe"&&i.value===r.yoe));};
 window.__abFill=fill; fill();
 f.onsubmit=e=>{e.preventDefault();
-  const err=document.getElementById("ab-err"), miss=[[!document.getElementById("ab-co").value.trim(),"where you work","ab-co"],[!val("ab-mk"),"B2B or B2C",'input[name="ab-mk"]'],[!val("ab-yoe"),"years designing",'input[name="ab-yoe"]'],[!document.getElementById("ab-style").value.trim(),"your design style","ab-style"]].filter(m=>m[0]);
+  const err=document.getElementById("ab-err"), miss=[[!document.getElementById("ab-co").value.trim(),"where you work","ab-co"],[!val("ab-mk"),"B2B or B2C",'input[name="ab-mk"]'],[!val("ab-yoe"),"years designing",'input[name="ab-yoe"]'],[!document.getElementById("ab-pf").value.trim(),"your portfolio link","ab-pf"],[!document.getElementById("ab-style").value.trim(),"your design style","ab-style"]].filter(m=>m[0]);
   if(miss.length){err.textContent="Please add "+miss.map(m=>m[1]).join(", ").replace(/, ([^,]*)$/," and $1")+".";err.hidden=false;
     const t=miss[0][2];(t.startsWith("input")?f.querySelector(t):document.getElementById(t)).focus();return;}
   err.hidden=true;
   const rec={saved:true,company:document.getElementById("ab-co").value.trim(),portfolio:document.getElementById("ab-pf").value.trim(),market:val("ab-mk"),yoe:val("ab-yoe"),style:document.getElementById("ab-style").value.trim()};
-  const done=r=>{setAbout(r);opened.delete("about");render();};
+  const done=r=>{setAbout(r);opened.delete("about");render();if(cur==="live"&&window.__gLoad)window.__gLoad();};
   if(cur!=="live")return done(rec);
   const btn=f.querySelector('button[type="submit"]'); btn.disabled=true; btn.textContent="Saving…";
   whalesApi.saveAbout(rec).then(a=>done({...rec,portfolio:a.portfolio}))
@@ -2206,33 +2206,31 @@ auth.querySelectorAll(".accts button").forEach(b=>b.onclick=()=>{
 </script>
 
 <script>
-// Gallery (#gallery): ported from july-design-gallery. Designer names, LinkedIn links, helpers and "about" answers are placeholders.
+// Gallery (#gallery): ported from july-design-gallery. FEATURED designers are real people, shown signed in or not.
 // "about" mirrors the onboarding "Tell us about yourself" form (company, portfolio, B2B/B2C, years, style).
-// Signed in for real, the gallery is replaced by GET /api/design-network/designers (real names and answers; the
-// portfolio artwork stays a placeholder) and the pick is saved with PUT /api/design-network/selection.
+// Signed in for real, GET /api/design-network/designers adds the real participants after them (real names and answers;
+// their portfolio artwork stays a placeholder unless they are also FEATURED) and the pick is saved with PUT /api/design-network/selection.
 {
 const LINKEDIN = "https://www.linkedin.com/";   // placeholder until real profiles are added
-const SAMPLE = [
-  { name: "Designer One",    linkedin: LINKEDIN, helpers: ["Ava", "Iris", "Nora"],  about: { co: "Northwind", pf: "northwind.design/one", mk: "B2B", yoe: "6–10", style: "Quiet and dense. Lots of type, few colors, nothing decorative." }, title: "Designer Portfolio", bg: "#111214", fg: "#e9ff6b", kind: "dash" },
-  { name: "Designer Two",    linkedin: LINKEDIN, helpers: ["Noah", "Kai", "Theo"],  about: { co: "Basket", pf: "", mk: "B2C", yoe: "3–5", style: "Clear checkout flows. Every screen does one job." }, title: "Designer Portfolio", bg: "#ffffff", fg: "#161616", kind: "checkout" },
-  { name: "Designer Three",  linkedin: LINKEDIN, helpers: ["Mila", "Zoe", "Lena"],  about: { co: "Tidepool Health", pf: "tidepool.health/design", mk: "Both", yoe: "10+", style: "Soft and friendly, but strict about spacing." }, title: "Designer Portfolio", bg: "#d9e8ff", fg: "#0d2a5c", kind: "phones" },
-  { name: "Designer Four",   linkedin: LINKEDIN, helpers: ["Leo", "Eli", "Owen"],   about: { co: "Loudhouse", pf: "loudhouse.studio", mk: "B2C", yoe: "3–5", style: "Bold type, big color, a little rude on purpose." }, title: "Designer Portfolio", bg: "#ff6b3d", fg: "#1a0800", kind: "hero" },
-  { name: "Designer Five",   linkedin: LINKEDIN, helpers: ["Iris", "Nora", "Ava"],  about: { co: "Margin", pf: "", mk: "B2B", yoe: "6–10", style: "Warm, editorial, conversational." }, title: "Designer Portfolio", bg: "#f4efe6", fg: "#2b2418", kind: "chat" },
-  { name: "Designer Six",    linkedin: LINKEDIN, helpers: ["Kai", "Theo", "Noah"],  about: { co: "Fieldnote", pf: "fieldnote.app", mk: "B2B", yoe: "0–2", style: "Dark, calm dashboards with one bright accent." }, title: "Designer Portfolio", bg: "#1d2b22", fg: "#c9f3d4", kind: "pricing" },
-  { name: "Designer Seven",  linkedin: LINKEDIN, helpers: ["Zoe", "Lena", "Mila"],  about: { co: "Planwise", pf: "", mk: "B2B", yoe: "3–5", style: "Structured and scannable. Tables over cards." }, title: "Designer Portfolio", bg: "#ece9ff", fg: "#2a1f6b", kind: "kanban" },
-  { name: "Designer Eight",  linkedin: LINKEDIN, helpers: ["Eli", "Owen", "Leo"],   about: { co: "Stacks", pf: "stacks.dev/design", mk: "Both", yoe: "10+", style: "Native-feeling settings and system UI." }, title: "Designer Portfolio", bg: "#ffffff", fg: "#2a2a2a", kind: "settings" },
-  { name: "Designer Nine",   linkedin: LINKEDIN, helpers: ["Nora", "Ava", "Iris"],  about: { co: "Lumen Audio", pf: "", mk: "B2C", yoe: "6–10", style: "Moody, expressive, built around the artwork." }, title: "Designer Portfolio", bg: "#2a0d3d", fg: "#ffb8f0", kind: "player" },
-  { name: "Designer Ten",    linkedin: LINKEDIN, helpers: ["Theo", "Noah", "Kai"],  about: { co: "Roam", pf: "roam.travel", mk: "B2C", yoe: "3–5", style: "Map-first. Price and place at a glance." }, title: "Designer Portfolio", bg: "#fff6d6", fg: "#3d3000", kind: "map" },
-  { name: "Designer Eleven", linkedin: LINKEDIN, helpers: ["Lena", "Mila", "Zoe"],  about: { co: "Critic Labs", pf: "", mk: "B2B", yoe: "10+", style: "Minimal chrome, annotations do the talking." }, title: "Designer Portfolio", bg: "#161616", fg: "#ffffff", kind: "critique" },
-  { name: "Designer Twelve", linkedin: LINKEDIN, helpers: ["Owen", "Leo", "Eli"],   about: { co: "The Quiet Press", pf: "quietpress.co", mk: "B2C", yoe: "6–10", style: "Editorial serif, generous margins, slow reading." }, title: "Designer Portfolio", bg: "#e6f2ee", fg: "#103a2c", kind: "editorial" },
-  { name: "Designer Thirteen", linkedin: "", helpers: [], about: null, pending: true, title: "Designer Portfolio", bg: "#efe7da", fg: "#5a5040", kind: "editorial" },
+// Featured designers: real people, shown to everyone. The artwork is a piece of their work; "View portfolio" opens their site.
+// Linked to their whales account by `key`: the server tags the account whose email it knows for them (it never sends the
+// email), and until it does, by full name. Once they save "Tell us about yourself", their answers replace these, field by
+// field; fields they leave blank keep what is here.
+const FEATURED = [
+  { key: "ruolan", name: "Ruolan Xia", linkedin: "", about: { co: "DoorDash", pf: "https://www.ruolan.design/", mk: "B2C", yoe: "10", style: "" },
+    title: "Dasher home: Dash now", img: "media/gallery/ruolan.jpg" },
+  { key: "elisha", name: "Elisha Ong", linkedin: "", about: { co: "Instagram", pf: "https://elishaong.com/", mk: "B2C", yoe: "10+", style: "" },
+    title: "Moody Tongue table booking", img: "media/gallery/elisha.jpg" },
 ];
+const SAMPLE = FEATURED;
 
-// The sample designers are for the preview only: a real account starts empty and fills from the server.
+// Signed in for real, the gallery starts empty and fills from the server (featured designers included).
 const realGallery = !window.WHALES_CONFIG.preview && !!window.whalesApi && whalesApi.hasToken();
-let designs = realGallery ? [] : SAMPLE.map((d, i) => ({ ...d, id: "sample-" + i }));
+let designs = realGallery ? [] : SAMPLE.map((d, i) => ({ ...d, id: "featured-" + i }));
 let gState = realGallery ? "loading" : "ready";   // loading | ready | failed
-const ART = SAMPLE.map(({ bg, fg, kind }) => ({ bg, fg, kind }));
+// Placeholder artwork for real participants until their portfolio is added.
+const ART = [{ bg: "#111214", fg: "#e9ff6b", kind: "dash" }];
+const isFeatured = (id) => String(id).startsWith("featured-");
 
 const B = (s) => `<div class="blk" style="${s}"></div>`;
 function mock(d) {
@@ -2306,8 +2304,8 @@ items=designs.map((d,i)=>{
   el.querySelector(".g-pick").addEventListener("click",()=>toggle(d.id));
   ring.appendChild(el); return el;
 });
-// Fewer than 3 designers don't make a ring: they stand still, side by side, 40° apart and centred.
-N=designs.length; STEP=N<3?40:360/N; rot=N<3?-(N-1)*STEP/2:0; fit();
+// Fewer than 3 designers don't make a ring: they stand flat and still, side by side and centred (see frame()).
+N=designs.length; STEP=360/Math.max(N,1); rot=0; fit();
 }
 // Scale the ring to fill the stage: wider and taller screens get bigger cards.
 const fit=()=>{const it=items[0], slabH=item0H(), fullH=it?it.offsetHeight:0; if(!fullH)return;
@@ -2327,7 +2325,8 @@ function frame(now){
     speed+=(target-speed)*Math.min(1,dt*6); if(target===0&&speed<.02)speed=0;
     rot=(rot-speed*dt)%360; floatT+=dt*(speed/BASE);
     const w=items[0].offsetWidth, R=(w/2+70)/Math.tan(Math.PI/(N<3?9:N)), pull=R-320;
-    items.forEach((el,i)=>{
+    if(N<3){ items.forEach((el,i)=>{ el.style.transform=`translateX(${(i-(N-1)/2)*(w+48)}px)`; el.style.opacity=1; el.style.visibility="visible"; el.dataset.a=0; }); }
+    else items.forEach((el,i)=>{
       const a=((i*STEP+rot)%360+540)%360-180, bob=reduce?0:Math.sin(floatT/1.4+i*1.7)*8, vis=Math.abs(a)<75;
       el.style.transform=`perspective(1100px) translateZ(${pull}px) rotateY(${a}deg) translateZ(${-R}px) translateY(${bob}px)`;
       el.style.opacity=vis?Math.min(1,(75-Math.abs(a))/15):0; el.style.visibility=vis?"visible":"hidden"; el.dataset.a=a;
@@ -2410,11 +2409,11 @@ document.getElementById("g-confirm").addEventListener("click",e=>{if(!team.lengt
 let saving=Promise.resolve(), saved={team:[], lead:null};
 function save(newLead){
   if(!live()||!fromServer)return;
-  const want=[...team], wantLead=newLead;
+  const want=team.filter(id=>!isFeatured(id)), wantLead=newLead&&!isFeatured(newLead)?newLead:null;
   saving=saving.then(async()=>{
     const out=await whalesApi.setTeam(want);
     if(wantLead&&out.lead_id!==wantLead)await whalesApi.selectDesigner(wantLead);
-    saved={team:want, lead:wantLead||out.lead_id||null};
+    saved={team:[...want, ...team.filter(isFeatured)], lead:newLead||out.lead_id||null};
   }).catch(()=>{ team=[...saved.team]; lead=saved.lead; keepTeam(); syncSel();
     const h=document.getElementById("g-hint"); h.textContent="Couldn't save your team. Try again."; h.hidden=false; });
 }
@@ -2434,16 +2433,25 @@ document.getElementById("g-sel").onclick=()=>toggle(designs[modalIdx].id);
 document.getElementById("g-lead").onclick=()=>makeLead(designs[modalIdx].id);
 window.__gSync=()=>{({team, lead}=readTeam()); syncSel();};
 // From /me: their team as the server has it (an account from before teams has its one pick).
-window.__gSel=(ids, leadId)=>{team=[...(ids||[])]; lead=leadId||team[0]||null; if(lead&&!team.includes(lead))team=[...team,lead];
+window.__gSel=(ids, leadId)=>{const local=readTeam(); team=[...(ids||[]), ...local.team.filter(isFeatured)];
+  lead=local.lead&&isFeatured(local.lead)?local.lead:(leadId||team[0]||null); if(lead&&!team.includes(lead))team=[...team,lead];
   saved={team:[...team], lead}; keepTeam(); syncSel();};
-// Signed in for real: the real participants replace the sample designs.
+// Signed in for real: the real participants join the featured designers.
 window.__gLoad=async()=>{
   if(!live())return;
   if(!fromServer&&designs.length){ designs=[]; gState="loading"; buildRing(); buildList(); view(shown); syncSel(); }
   try{
     const ds=await whalesApi.designers();
-    designs=ds.map((d,i)=>({id:d.user_id, name:d.name, linkedin:"", title:"Designer Portfolio", ...ART[i%ART.length],
-      pending:!d.about, about:d.about?{co:d.about.company, pf:d.about.portfolio, mk:d.about.market, yoe:d.about.yoe, style:d.about.style}:null}));
+    const isF=(d,f)=>d.featured?d.featured===f.key:f.name.toLowerCase()===String(d.name||"").trim().toLowerCase();
+    const real=ds.map((d,i)=>{const f=FEATURED.find(x=>isF(d,x));
+      const mine=d.about?{co:d.about.company, pf:d.about.portfolio, mk:d.about.market, yoe:d.about.yoe, style:d.about.style}:null;
+      if(!f) return {id:d.user_id, name:d.name, linkedin:"", title:"Designer Portfolio", ...ART[i%ART.length], pending:!mine, about:mine};
+      // A featured designer who signed up: what they answer in "Tell us about yourself" replaces what we pre-filled,
+      // field by field, as soon as they save it (and again whenever they change it). Never "coming soon"; the cover stays ours.
+      const merged={...f.about}; Object.entries(mine||{}).forEach(([k,v])=>{v=String(v||"").trim(); if(v)merged[k]=v;});
+      return {...f, id:d.user_id, about:merged};});
+    const linked=new Set(real.filter(d=>d.key).map(d=>d.key));
+    designs=[...FEATURED.map((d,i)=>({...d, id:"featured-"+i})).filter(d=>!linked.has(d.key)), ...real];
     fromServer=true; gState="ready"; buildRing(); buildList(); view(shown); syncSel();
   }catch(e){ console.warn("[whales] couldn't load the gallery:", e.message);
     // Keep what's already shown; with nothing shown, say it failed rather than "no one has joined".
