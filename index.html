@@ -1070,23 +1070,23 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
       </div>
       <div class="wb" data-body="done">
         <p class="cxok"><span class="mk" aria-hidden="true">✓</span>Connected as <b data-email></b></p>
-        <dl class="cxd"><dt>Another email</dt><dd data-cx-work>–</dd></dl>
-        <div class="addrow"><button type="button" class="btn ghost sm addmail" id="wk-change"><span aria-hidden="true">+</span>Add another email</button><p class="small addnote">Make sure Whales is connected to the Claude Code account you use the most.</p></div>
+        <dl class="cxd"><dt>Other Claude Code email</dt><dd data-cx-work>–</dd></dl>
+        <div class="addrow"><button type="button" class="btn ghost sm addmail" id="wk-change"><span aria-hidden="true">+</span>Add another Claude Code email</button><p class="small addnote">Also use Claude Code under another email, like a work account? Add it so those sessions count as yours too.</p></div>
         <p class="small" style="margin:0">To reinstall or update, paste this in your terminal, then start a new Claude Code session:</p>
         <div class="cmd"><code data-install>curl -fsSL https://whales.gojuly.ai/install.sh | bash</code><button type="button" class="copy2">Copy</button></div>
       </div>
       <div class="wb" data-body="ask">
         <p class="cxok"><span class="mk" aria-hidden="true">✓</span>Connected as <b data-email></b></p>
         <div class="wk" id="wk-q">
-          <h4>Use Claude Code with another email? (optional)</h4>
-          <p class="small">Make sure you have Whales installed to the Claude Code account you use most often.</p>
-          <div class="wk-btns"><button type="button" class="btn primary sm" id="wk-yes">Yes, add another email</button><button type="button" class="btn sm" id="wk-no">No, skip</button></div>
+          <h4>Do you also use Claude Code under another email? (optional)</h4>
+          <p class="small">Say, a work account. Add it and we'll link it to this whales account, so your sessions there count as yours too. Only you and the July team see it. This has nothing to do with Slack.</p>
+          <div class="wk-btns"><button type="button" class="btn primary sm" id="wk-yes">Yes, add that email</button><button type="button" class="btn sm" id="wk-no">No, just this one</button></div>
         </div>
         <details class="mine subtab" id="wk-sub" hidden>
-          <summary><span class="mine-t">Add another email</span><span class="small" id="wk-sub-sum"></span><span class="chev" aria-hidden="true"></span></summary>
+          <summary><span class="mine-t">Your other Claude Code email</span><span class="small" id="wk-sub-sum"></span><span class="chev" aria-hidden="true"></span></summary>
           <div class="subbody">
         <div class="wk" id="wk-form">
-          <label class="uf" for="wk-email"><b>Other email</b></label>
+          <label class="uf" for="wk-email"><b>Email you use Claude Code with</b></label>
           <div class="urow"><input type="email" id="wk-email" placeholder="you@company.com" autocomplete="email"><button type="button" class="uadd" id="wk-set">Continue</button></div>
           <p class="small" id="wk-err" role="alert" hidden>Enter an email address, like you@company.com.</p>
         </div>
@@ -1156,9 +1156,9 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
   <div class="slack" id="slack" aria-live="polite"><span class="tape" aria-hidden="true"></span>
     <span class="slack-mark" aria-hidden="true">#</span>
     <span class="slack-t"><b data-sh>Your Slack invite is on its way</b><span data-ss>We'll invite you to the experiment's Slack channel within a day. Look for an email from Slack.</span>
-      <button type="button" class="slack-alt" data-alt>Use a different email for Slack?</button>
+      <button type="button" class="slack-alt" data-alt>Send the Slack invite to a different email?</button>
       <form class="slack-form" data-form hidden novalidate>
-        <label class="sr" for="slack-email">Email you use for Slack</label>
+        <label class="sr" for="slack-email">Email to send the Slack invite to</label>
         <input id="slack-email" type="email" autocomplete="email" placeholder="you@studio.com" required>
         <button type="submit">Save</button>
         <span class="slack-err" data-ferr role="alert" hidden></span>
