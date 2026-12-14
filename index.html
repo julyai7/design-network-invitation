@@ -2217,11 +2217,11 @@ const LINKEDIN = "https://www.linkedin.com/";   // placeholder until real profil
 // email), and until it does, by full name. Once they save "Tell us about yourself", their answers replace these, field by
 // field; fields they leave blank keep what is here.
 const FEATURED = [
-  { key: "ruolan", name: "Ruolan Xia", linkedin: "", about: { co: "DoorDash", pf: "https://www.ruolan.design/", mk: "B2C", yoe: "10", style: "" },
+  { key: "ruolan", name: "Ruolan Xia", linkedin: "", about: { co: "DoorDash", pf: "https://www.ruolan.design/", mk: "B2C", yoe: "6–10", style: "" },
     title: "Dasher home: Dash now", img: "media/gallery/ruolan.jpg" },
   { key: "elisha", name: "Elisha Ong", linkedin: "", about: { co: "Instagram", pf: "https://elishaong.com/", mk: "B2C", yoe: "10+", style: "" },
     title: "Moody Tongue table booking", img: "media/gallery/elisha.jpg" },
-  { key: "usman", name: "Usman Fahimullah", linkedin: "", about: { co: "Stealth Startup / Green Jobs Board", pf: "", mk: "B2B", yoe: "7", style: "" },
+  { key: "usman", name: "Usman Fahimullah", linkedin: "", about: { co: "Stealth Startup / Green Jobs Board", pf: "", mk: "B2B", yoe: "6–10", style: "" },
     title: "Green Jobs Board", img: "media/gallery/usman.jpg" },
 ];
 const SAMPLE = FEATURED;
@@ -2399,9 +2399,9 @@ function syncSel(){
   list.querySelectorAll(".g-mklead").forEach(b=>{const id=b.dataset.id; b.hidden=!team.includes(id)||id===lead;});
   [...list.children].forEach((row,i)=>{const h=row.querySelector("h3"), d=designs[i]; if(!h||!d)return;
     let badge=h.querySelector(".g-badge"); if(d.id===lead){ if(!badge){badge=document.createElement("span"); badge.className="g-badge"; badge.textContent="Lead"; h.appendChild(badge);} } else if(badge) badge.remove(); });
-  items.forEach((el,i)=>{const b=el.querySelector(".g-pick"), id=designs[+el.dataset.di].id, on=team.includes(id); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
-    b.disabled=!!designs[i].pending&&!on;
-    b.textContent=on?(id===lead?"✓ On your team · Lead":"✓ On your team"):designs[i].pending?"Profile coming soon":"Add to my team";});
+  items.forEach(el=>{const d=designs[+el.dataset.di]; if(!d)return; const b=el.querySelector(".g-pick"), id=d.id, on=team.includes(id); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
+    b.disabled=!!d.pending&&!on;
+    b.textContent=on?(id===lead?"✓ On your team · Lead":"✓ On your team"):d.pending?"Profile coming soon":"Add to my team";});
   list.querySelectorAll(".g-cb").forEach(cb=>{const d=designs.find(x=>x.id===cb.dataset.id); cb.disabled=!!(d&&d.pending)&&!cb.checked;
     cb.nextElementSibling.textContent=cb.disabled?"Profile coming soon":"Add to my team";});
   const b=document.getElementById("g-sel"), l=document.getElementById("g-lead"), id=modalIdx!==null&&designs[modalIdx]?designs[modalIdx].id:null, on=id!==null&&team.includes(id);
