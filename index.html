@@ -840,7 +840,10 @@ h3.need{font:400 24px/1.15 var(--display);margin:0}
 .g-sel.on{background:var(--ink);color:var(--paper-2)}
 .g-mbtns{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .g-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--mustard);color:var(--ink);font:700 12px/1.4 var(--body);vertical-align:2px}
-.g-lrow{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.g-lrow{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:172px}
+/* A designer you can't add yet: a quiet status, not a greyed-out checkbox */
+.g-check.locked{cursor:default;padding:8px 4px;font:600 14px var(--body);color:var(--sub)}
+.g-check.locked input{display:none}
 .g-mklead{font:600 13px var(--body);color:var(--cobalt);background:none;border:0;padding:0 4px;cursor:pointer;text-decoration:underline}
 .g-mmeta h3{margin:0;font:400 28px/1.1 var(--display);display:flex;align-items:center;gap:10px}
 .g-mmeta h3 .g-li svg{width:17px;height:17px}
@@ -2417,7 +2420,7 @@ function syncSel(){
     b.disabled=!!lockLabel(d)&&!on;
     b.textContent=on?(id===lead?"✓ On your team · Lead":"✓ On your team"):lockLabel(d)||"Add to my team";});
   list.querySelectorAll(".g-cb").forEach(cb=>{const d=designs.find(x=>x.id===cb.dataset.id); cb.disabled=!!lockLabel(d)&&!cb.checked;
-    cb.nextElementSibling.textContent=cb.disabled?lockLabel(d):"Add to my team";});
+    cb.nextElementSibling.textContent=cb.disabled?lockLabel(d):"Add to my team"; cb.parentElement.classList.toggle("locked",cb.disabled);});
   const b=document.getElementById("g-sel"), l=document.getElementById("g-lead"), id=modalIdx!==null&&designs[modalIdx]?designs[modalIdx].id:null, on=id!==null&&team.includes(id);
   const soon=!on&&modalIdx!==null?lockLabel(designs[modalIdx]):null;
   b.classList.toggle("on",on); b.textContent=on?"Take off my team":soon||"Add to my team"; b.disabled=!!soon;
@@ -2494,10 +2497,10 @@ window.__gLoad=async()=>{
     const linked=new Set(real.filter(d=>d.key).map(d=>d.key));
     // Your own featured card isn't in your gallery, like everyone's own card. One who hasn't joined yet is shown but
     // can't be added: the server only puts people who joined on a team.
-    // Order: the featured (in-house) designers first, as listed in FEATURED; then everyone with answers; then "coming soon".
-    const rank=d=>{const f=FEATURED.findIndex(x=>x.key===d.key); return f>=0?f:FEATURED.length+(d.pending?1:0);};
+    // Order: designers you can add first, then the ones you can't yet ("coming soon"), each A to Z.
+    const locked=d=>lockLabel(d)?1:0;
     designs=[...FEATURED.map((d,i)=>({...d, id:"featured-"+i, notJoined:true})).filter(d=>!linked.has(d.key)&&d.key!==(me&&me.featured)), ...real]
-      .map((d,i)=>[rank(d),i,d]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]);
+      .sort((a,b)=>locked(a)-locked(b)||String(a.name).localeCompare(String(b.name)));
     fromServer=true; gState="ready"; buildRing(); buildList(); view(shown); syncSel(); reconcile();
   }catch(e){ console.warn("[whales] couldn't load the gallery:", e.message);
     // Keep what's already shown; with nothing shown, say it failed rather than "no one has joined".
