@@ -5,7 +5,9 @@
 //   GET  /api/auth/me                (Bearer) -> UserResponse
 //   GET  /api/onboarding/state       (Bearer) -> { connect, upload, sessions }
 //   POST /api/design-network/accept  (Bearer) {terms_accepted} -> { accepted_at, new_account }
-//   GET  /api/design-network/me      (Bearer) -> { accepted_at | null, about, other_email, selected_designer_id }
+//   POST /api/design-network/accept  also returns { slack }: where they are in the experiment's Slack channel
+//   GET  /api/design-network/me      (Bearer) -> { accepted_at | null, about, other_email, selected_designer_id, slack }
+//   POST /api/design-network/slack-email (Bearer) {email} -> same as /me
 //   PUT  /api/design-network/about   (Bearer) { company, portfolio, market, yoe, style } -> about
 //   PUT  /api/design-network/other-email (Bearer) { answer: "same"|"work", email } ; DELETE to ask again
 //   GET  /api/design-network/designers (Bearer) -> [{ user_id, name, about, has_layer }]   the gallery
@@ -119,21 +121,41 @@
     }
   }
 
-  // Has this account accepted the invitation? true / false, or null when the backend can't say
-  // (no such endpoint yet, 404): the caller then lets them through, as before the check existed.
-  async function accepted() {
+  // Has this account accepted the invitation, and where are they in the experiment's Slack?
+  // { accepted: true / false, slack }, or { accepted: null } when the backend can't say (404):
+  // the caller then lets them through, as before the check existed.
+  // One /me request at a time: it can ask Slack, and the Welcome page reads it from two places on load.
+  let meInFlight = null;
+  function networkMe() {
+    if (!meInFlight) meInFlight = request("/api/design-network/me", { auth: true }).finally(() => { meInFlight = null; });
+    return meInFlight;
+  }
+  async function inviteStatus() {
     try {
-      return !!(await request("/api/design-network/me", { auth: true })).accepted_at;
+      const r = await networkMe();
+      return { accepted: !!r.accepted_at, slack: r.slack || null };
     } catch (e) {
-      if (e.status === 404) return null;
+      if (e.status === 404) return { accepted: null, slack: null };
       throw e;
     }
+  }
+  const accepted = async () => (await inviteStatus()).accepted;
+
+  // They use another address for Slack: the backend looks that one up instead. Returns { slack }.
+  async function setSlackEmail(email) {
+    return request("/api/design-network/slack-email", {
+      auth: true, method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
   }
 
   window.whalesApi = {
     accepted,
+    inviteStatus,
+    setSlackEmail,
     signInWithGoogle,
-    networkMe: () => request("/api/design-network/me", { auth: true }),
+    networkMe,
     saveAbout: (a) => request("/api/design-network/about", {
       auth: true, method: "PUT", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ company: a.company, portfolio: a.portfolio || "", market: a.market, yoe: a.yoe, style: a.style }),
