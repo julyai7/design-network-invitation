@@ -2221,9 +2221,8 @@ const FEATURED = [
     title: "Dasher home: Dash now", img: "media/gallery/ruolan.jpg" },
   { key: "elisha", name: "Elisha Ong", linkedin: "", about: { co: "Instagram", pf: "https://elishaong.com/", mk: "B2C", yoe: "10+", style: "" },
     title: "Moody Tongue table booking", img: "media/gallery/elisha.jpg" },
-  // Cover image still to come: until then a placeholder in Green Jobs Board's colours.
   { key: "usman", name: "Usman Fahimullah", linkedin: "", about: { co: "Stealth Startup / Green Jobs Board", pf: "", mk: "B2B", yoe: "7", style: "" },
-    title: "Green Jobs Board", bg: "#24504a", fg: "#a6e58a", kind: "hero" },
+    title: "Green Jobs Board", img: "media/gallery/usman.jpg" },
 ];
 const SAMPLE = FEATURED;
 
@@ -2289,10 +2288,15 @@ let hovering=false, paused=false, current=null, lastFocus=null, busy=false;
 
 // Gallery view: the ring
 let items=[], N=0, STEP=0;
+// The ring looks right with about 12 cards, 30° apart (as in july-design-gallery). With 3–11 designers each one
+// appears several times around it; the copies are hidden from screen readers and keyboard focus.
+const RING_MIN=12;
 function buildRing(){
 ring.textContent="";
-items=designs.map((d,i)=>{
-  const el=document.createElement("div"); el.className="g-item";
+const n=designs.length, slots=n<3?designs.map((_,i)=>i):Array.from({length:Math.ceil(RING_MIN/n)*n},(_,k)=>k%n);
+items=slots.map((i,k)=>{
+  const d=designs[i];
+  const el=document.createElement("div"); el.className="g-item"; el.dataset.di=i;
   el.innerHTML=`<div class="g-slab"><button type="button" class="g-card" aria-label="Open ${esc(d.title)} by ${esc(d.name)}">${art(d)}<span class="g-sheen"></span></button></div><div class="g-cap"><div class="g-capn"><span>${esc(d.name)}</span>${li(d)}</div>${short(d)?`<p class="g-capf">${esc(short(d))}</p>`:""}<button type="button" class="g-pick" aria-pressed="false">Add to my team</button></div>`;
   const slab=el.querySelector(".g-slab"), card=el.querySelector(".g-card");
   el.addEventListener("mouseenter",()=>hovering=true); el.addEventListener("mouseleave",()=>hovering=false);
@@ -2305,10 +2309,11 @@ items=designs.map((d,i)=>{
   card.addEventListener("click",()=>openModal(i,card));
   // Add straight from the card; pressing it again takes them off the team.
   el.querySelector(".g-pick").addEventListener("click",()=>toggle(d.id));
+  if(k>=n){ el.setAttribute("aria-hidden","true"); el.querySelectorAll("button,a").forEach(b=>b.tabIndex=-1); }
   ring.appendChild(el); return el;
 });
 // Fewer than 3 designers don't make a ring: they stand flat and still, side by side and centred (see frame()).
-N=designs.length; STEP=360/Math.max(N,1); rot=0; fit();
+N=items.length; STEP=360/Math.max(N,1); rot=0; fit();
 }
 // Scale the ring to fill the stage: wider and taller screens get bigger cards.
 const fit=()=>{const it=items[0], slabH=item0H(), fullH=it?it.offsetHeight:0; if(!fullH)return;
@@ -2394,7 +2399,7 @@ function syncSel(){
   list.querySelectorAll(".g-mklead").forEach(b=>{const id=b.dataset.id; b.hidden=!team.includes(id)||id===lead;});
   [...list.children].forEach((row,i)=>{const h=row.querySelector("h3"), d=designs[i]; if(!h||!d)return;
     let badge=h.querySelector(".g-badge"); if(d.id===lead){ if(!badge){badge=document.createElement("span"); badge.className="g-badge"; badge.textContent="Lead"; h.appendChild(badge);} } else if(badge) badge.remove(); });
-  items.forEach((el,i)=>{const b=el.querySelector(".g-pick"), id=designs[i].id, on=team.includes(id); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
+  items.forEach((el,i)=>{const b=el.querySelector(".g-pick"), id=designs[+el.dataset.di].id, on=team.includes(id); b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
     b.disabled=!!designs[i].pending&&!on;
     b.textContent=on?(id===lead?"✓ On your team · Lead":"✓ On your team"):designs[i].pending?"Profile coming soon":"Add to my team";});
   list.querySelectorAll(".g-cb").forEach(cb=>{const d=designs.find(x=>x.id===cb.dataset.id); cb.disabled=!!(d&&d.pending)&&!cb.checked;
