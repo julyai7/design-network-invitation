@@ -8,7 +8,7 @@
 //   POST /api/design-network/accept  also returns { slack }: where they are in the experiment's Slack channel
 //   GET  /api/design-network/me      (Bearer) -> { accepted_at | null, about, other_email, selected_designer_id, team_ids, slack }
 //   POST /api/design-network/slack-email (Bearer) {email} -> same as /me
-//   PUT  /api/design-network/about   (Bearer) { company, portfolio, market, yoe, style } -> about
+//   PUT  /api/design-network/about   (Bearer) { pronouns, company, portfolio, market, yoe, style } -> about
 //   PUT  /api/design-network/other-email (Bearer) { answer: "same"|"work", email } ; DELETE to ask again
 //   GET  /api/design-network/designers (Bearer) -> [{ user_id, name, about, has_layer }]   the gallery
 //   PUT  /api/design-network/selection (Bearer) { designer_user_id | null }               the team's lead
@@ -162,7 +162,7 @@
     networkMe,
     saveAbout: (a) => request("/api/design-network/about", {
       auth: true, method: "PUT", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ company: a.company, portfolio: a.portfolio || "", market: a.market, yoe: a.yoe, style: a.style }),
+      body: JSON.stringify({ pronouns: a.pronouns || "", company: a.company, portfolio: a.portfolio || "", market: a.market, yoe: a.yoe, style: a.style }),
     }),
     saveOtherEmail: (answer, email) => request("/api/design-network/other-email", {
       auth: true, method: "PUT", headers: { "Content-Type": "application/json" },
