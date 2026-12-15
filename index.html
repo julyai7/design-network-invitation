@@ -1208,22 +1208,19 @@ h3.need{font:400 var(--fs-2xl)/1.15 var(--display);margin:0}
     </li>
     <li class="wstep" data-k="review">
       <div class="wh" role="button" tabindex="0" aria-expanded="false"><span class="n">4</span><div><h3>Review your personalized design layer</h3><p class="ev" data-ev></p></div><span class="cue" data-cue></span></div>
-      <div class="wb" data-body="have done">
-        <p style="margin:0">Below are two redesigns that your custom design layer completed. Review them and see how your agent performed.</p>
-        <ul class="sess rd">
-          <li><a href="https://claude.ai/artifact/VVkozEG72Af3FQ7RaGiqLT?sk=JEYVjFXtTuTagE7hoNZbew" target="_blank" rel="noopener"><span class="t">Alta Redesign</span><span class="m">Open<span aria-hidden="true"> ↗</span></span></a></li>
-          <li><a href="https://claude.ai/artifact/VVkozEG72Af3FQ7RaGiqLT?sk=JEYVjFXtTuTagE7hoNZbew" target="_blank" rel="noopener"><span class="t">Greenjob Board Redesign</span><span class="m">Open<span aria-hidden="true"> ↗</span></span></a></li>
-        </ul>
+      <div class="wb" data-body="have done building">
+        <p style="margin:0" id="rv-intro"></p>
+        <ul class="sess rd" id="rv-list"></ul>
         <div class="rv-done" id="rv-done">
           <label class="agree"><input type="checkbox" id="rv-check"><span>Done reviewing the designs</span></label>
           <button type="button" class="btn primary" id="rv-go" disabled>Done</button>
         </div>
       </div>
       <div class="wb" data-body="few">
-        <p style="margin:0;color:var(--sub)">Ready once your work is in.</p>
+        <p style="margin:0;color:var(--sub)">Ready once you upload work in step 3. Your layer then redesigns two case studies, Alta and Green Jobs Board.</p>
         <ul class="sess rd off">
-          <li><span class="row" aria-disabled="true"><span class="t">Alta Redesign</span></span></li>
-          <li><span class="row" aria-disabled="true"><span class="t">Greenjob Board Redesign</span></span></li>
+          <li><span class="row" aria-disabled="true"><span class="t">Alta redesign</span></span></li>
+          <li><span class="row" aria-disabled="true"><span class="t">Green Jobs Board redesign</span></span></li>
         </ul>
       </div>
     </li>
@@ -1533,7 +1530,8 @@ const STATES={
           {id:"r5",product:"Time off",asset_type:"image",mime_type:"image/png",source:"upload",filename:"timeoff-empty-state.png",status:"ready",created_at:"2026-12-02T10:00:00Z"},
           {id:"r6",product:"Time off",asset_type:"website",source:"url",source_url:"https://timeoff.example.com",filename:"timeoff.example.com",status:"ready",created_at:"2026-12-02T10:00:00Z"},
           {id:"r7",product:null,asset_type:"file",source:"upload",filename:"flows-v3.fig",status:"failed",status_reason:".fig files can't be read. Paste the Figma link instead.",created_at:"2026-12-01T10:00:00Z"}],
-        sessions:{count:14}},
+        sessions:{count:14},
+        cases:[{key:"alta",status:"building",url:null},{key:"canopy",status:"building",url:null}]},
  part:{connect:{status:"outdated",plugin_version:"0.6.2",latest_version:"0.8.5",last_used:"3 days ago"},
        upload:{count:0},
        sessions:{count:1}},
@@ -1543,7 +1541,7 @@ const STATES={
    {id:"u2",product:"Invoices",asset_type:"image",mime_type:"image/png",source:"upload",filename:"invoice-approved.png",status:"ready",created_at:"2026-11-28T10:00:00Z"}],sessions:{count:2}}
 };
 const NEED=3; const need=d=>(d.sessions&&d.sessions.needed)||NEED;
-const CUE={opt:["optional","opt"],ask:["optional","opt"],done:["✓ done","ok"],have:["ready to review","go"],old:["update","need"],none:["incomplete","need"],few:["coming soon","wait"]};
+const CUE={opt:["optional","opt"],ask:["optional","opt"],done:["✓ done","ok"],have:["ready to review","go"],old:["update","need"],none:["incomplete","need"],few:["coming soon","wait"],building:["in progress","wait"]};
 function steps(d){
   const c=d.connect;
   const ab=aboutRec();
@@ -1557,7 +1555,7 @@ function steps(d){
            : ["none","Not connected yet"],
     upload: upCount(d)>0?["done",plural(upCount(d),"piece","pieces")+" of past work uploaded"]:["none","Your layer learns faster from real work"],
     review: d.reviewed?["done","Designs reviewed"]
-           : d.sessions.count>=need(d)?["have",""]
+           : upCount(d)>0?[casesOf(d).some(c=>c.status==="ready")?"have":"building",""]
            : ["few",""]
   };
 }
@@ -1688,7 +1686,8 @@ function render(){
     li.classList.toggle("done",done); li.dataset.state=state;
   });
   first=first||ready;
-  document.getElementById("rv-done").hidden=!!d.reviewed;
+  const cases=renderCases(d);
+  document.getElementById("rv-done").hidden=!!d.reviewed||!cases.some(c=>c.status==="ready");
   document.querySelectorAll(".wstep").forEach(li=>{
     const open=(li.dataset.k==="upload"&&li.dataset.state==="none")||li===first||opened.has(li.dataset.k);
     li.classList.toggle("cur",li===first);
@@ -1703,6 +1702,35 @@ function render(){
   if(cur==="live"&&document.querySelector('.wstep[data-k="upload"] .wh').getAttribute("aria-expanded")==="true")mintHelper();
   renderMine(d);
   renderWelcome(d);
+}
+// Step 4: the Alta and Green Jobs Board case studies, redesigned on the designer's own layer once their upload is
+// processed. Each row links the run's live view (anyone with the link), so a run still building can be watched.
+// From GET /api/design-network/me's case_studies when signed in; the sample accounts (?preview) carry their own.
+const CASES=[{key:"alta",title:"Alta"},{key:"canopy",title:"Green Jobs Board"}];
+function casesOf(d){return (cur==="live"?window.__cases:d.cases)||[];}
+function renderCases(d){
+  const by={}; casesOf(d).forEach(c=>by[c.key]=c);
+  const rows=CASES.map(c=>({...c,...(by[c.key]||{status:"waiting"})}));
+  const ready=rows.filter(c=>c.status==="ready").length, building=rows.some(c=>c.status==="building");
+  document.getElementById("rv-intro").textContent=ready===rows.length?"Your layer redesigned two case studies. Open each to see how your agent did."
+    :ready&&building?"Your layer has finished one case study and is still working on the other. Open the finished one to see how your agent did."
+    :ready?"Your layer has finished one case study. The other didn't finish; we'll run it again."
+    :building?"Your layer is redesigning two case studies. Each takes a few hours: watch it work, or come back later."
+    :"Your work is being processed. Once it is, your layer starts redesigning two case studies, which takes a few hours.";
+  const ul=document.getElementById("rv-list"); ul.textContent="";
+  rows.forEach(c=>{
+    const li=document.createElement("li"), url=/^https?:\/\//.test(c.url||"")?c.url:"";
+    const link=url&&(c.status==="ready"||c.status==="building");
+    const el=document.createElement(link?"a":"span");
+    if(link){el.href=url;el.target="_blank";el.rel="noopener";} else {el.className="row";el.setAttribute("aria-disabled","true");}
+    const t=document.createElement("span"); t.className="t"; t.textContent=c.title+" redesign";
+    const m=document.createElement("span"); m.className="m";
+    m.textContent=c.status==="ready"?"Open":c.status==="building"?(link?"Building · watch live":"Building…")
+      :c.status==="failed"?"Didn't finish · we'll rerun it":"Starts once your work is processed";
+    if(link){const ar=document.createElement("span");ar.setAttribute("aria-hidden","true");ar.textContent=" ↗";m.appendChild(ar);}
+    el.append(t,m); li.appendChild(el); ul.appendChild(li);
+  });
+  return rows;
 }
 // Signed in for real: re-check the account so steps tick off on their own. Every 5s while
 // Claude Code isn't connected, every 15s while sessions or upload are left; only while the
@@ -1776,12 +1804,13 @@ window.__setAcct=a=>{
   if(a.state) whalesApi.installCommand().then(c=>{if(c)document.querySelectorAll("[data-install]").forEach(e=>e.textContent=c);}).catch(()=>{});
   window.__acct=a; if(a.state){STATES.live=a.state;cur="live";}else cur=a.st;
   try{STATES[cur].reviewed=localStorage.getItem("whales_reviewed:"+a.mail)==="1";}catch(e){}
-  window.__work=null; if(window.__wkReset)window.__wkReset(); window.__about=null; window.__saidCx=false; if(window.__abFill)window.__abFill(); if(window.__gSync)window.__gSync();
+  window.__cases=null; window.__work=null; if(window.__wkReset)window.__wkReset(); window.__about=null; window.__saidCx=false; if(window.__abFill)window.__abFill(); if(window.__gSync)window.__gSync();
   // Signed in for real: what they already told the Welcome page and picked in the gallery comes from their account.
   if(a.state) whalesApi.networkMe().then(m=>{
     if(window.__acct!==a)return;
     if(m.about) setAbout({saved:true,pronouns:m.about.pronouns||"",company:m.about.company,portfolio:m.about.portfolio,market:m.about.market,yoe:m.about.yoe,style:m.about.style});
     if(m.other_email) setWork({email:m.other_email.email,answer:m.other_email.answer});
+    window.__cases=m.case_studies||[];
     if(window.__gSel) window.__gSel(m.team_ids&&m.team_ids.length?m.team_ids:(m.selected_designer_id?[m.selected_designer_id]:[]), m.selected_designer_id||null);
     if(window.__abFill) window.__abFill(); render();
   }).catch(()=>{});

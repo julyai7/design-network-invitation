@@ -6,7 +6,8 @@
 //   GET  /api/onboarding/state       (Bearer) -> { connect, upload, sessions }
 //   POST /api/design-network/accept  (Bearer) {terms_accepted} -> { accepted_at, new_account }
 //   POST /api/design-network/accept  also returns { slack }: where they are in the experiment's Slack channel
-//   GET  /api/design-network/me      (Bearer) -> { accepted_at | null, about, other_email, selected_designer_id, team_ids, slack }
+//   GET  /api/design-network/me      (Bearer) -> { accepted_at | null, about, other_email, selected_designer_id, team_ids, slack, featured,
+//                                              case_studies: [{ key, title, subtitle, status: building|ready|failed, url }] }
 //   POST /api/design-network/slack-email (Bearer) {email} -> same as /me
 //   PUT  /api/design-network/about   (Bearer) { pronouns, company, portfolio, market, yoe, style } -> about
 //   PUT  /api/design-network/other-email (Bearer) { answer: "same"|"work", email } ; DELETE to ask again
