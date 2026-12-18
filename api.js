@@ -163,7 +163,7 @@
     networkMe,
     saveAbout: (a) => request("/api/design-network/about", {
       auth: true, method: "PUT", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pronouns: a.pronouns || "", company: a.company, portfolio: a.portfolio || "", market: a.market, yoe: a.yoe, style: a.style }),
+      body: JSON.stringify({ pronouns: a.pronouns || "", company: a.company, seniority: a.seniority || "", portfolio: a.portfolio || "", market: a.market, yoe: a.yoe, style: a.style }),
     }),
     saveOtherEmail: (answer, email) => request("/api/design-network/other-email", {
       auth: true, method: "PUT", headers: { "Content-Type": "application/json" },

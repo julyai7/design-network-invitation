@@ -6,8 +6,8 @@ Plain static site, no build step: `index.html`, `config.js` (backend URL), `api.
 
 ## Run locally
 
-1. Start the whales backend from [julyai7/whales_test](https://github.com/julyai7/whales_test) on `:4400` (`make backend` there; it needs the team `.env` with `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI`).
-2. Here: `make dev`, then open http://localhost:5173.
+1. (Only for `?api=local`.) Start the whales backend from [julyai7/whales_test](https://github.com/julyai7/whales_test) on `:4400` (`make backend` there; it needs the team `.env` with `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI`).
+2. Here: `make dev`, then open http://localhost:5173. It talks to production whales by default.
 
 Port 5173 is used because the backend's CORS allowlist already includes `http://localhost:5173`.
 
@@ -15,7 +15,7 @@ Port 5173 is used because the backend's CORS allowlist already includes `http://
 
 | URL | What it does |
 |---|---|
-| `?api=https://…` | Point at another backend (default `http://localhost:4400`) |
+| `?api=https://…` | Point at another backend (remembered on localhost; default production, `?api=local` for `:4400`) |
 | `?preview` | Prototype mode: sample accounts instead of real Google sign-in |
 
 ## Backend calls
